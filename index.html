@@ -1,92 +1,537 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brittany · Portfolio</title>
-<meta name="description" content="Brittany 的个人作品集">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bern · Travel Concept</title>
+<meta name="description" content="A naked-eye 3D travel app concept for Bern, Switzerland — depth-mapped parallax rendered in WebGL.">
+<meta name="theme-color" content="#f4f0eb">
+<meta property="og:title" content="Bern · Travel Concept">
+<meta property="og:description" content="A naked-eye 3D travel app concept for Bern, Switzerland.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/landscape.png">
+<link rel="preload" as="image" href="assets/landscape.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🏔️</text></svg>">
 <style>
-  :root {
-    --bg: #fbfaf8;
-    --fg: #1b1a17;
-    --muted: #6b6862;
-    --line: #e5e1da;
-    --accent: #b0543a;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16150f;
-      --fg: #f0ede5;
-      --muted: #9b968c;
-      --line: #2e2c25;
-      --accent: #e08a6c;
-    }
-  }
   * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
-    line-height: 1.65;
+    background: rgb(244,240,235);
     -webkit-font-smoothing: antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 96px 0 56px; }
-  h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
-  .tagline { font-size: 1.1rem; color: var(--muted); margin: 0 0 28px; max-width: 46ch; }
-  .links { display: flex; flex-wrap: wrap; gap: 20px; }
-  .links a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
-  .links a:hover { border-bottom-color: var(--accent); }
-  section { padding: 40px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 24px; font-weight: 600; }
-  .project { margin-bottom: 32px; }
-  .project:last-child { margin-bottom: 0; }
-  .project h3 { margin: 0 0 6px; font-size: 1.05rem; }
-  .project p { margin: 0 0 8px; color: var(--muted); }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
-  footer { padding: 40px 0 72px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+  a { color: rgb(33,33,33); text-decoration: none; }
+  a:hover { color: rgb(117,117,117); }
+  img { display: block; }
+
+  /* ---------- stage ---------- */
+  .stage {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 48px 24px;
+    background: radial-gradient(120% 90% at 50% 0%, rgb(249,246,242) 0%, rgb(238,232,224) 70%, rgb(230,222,212) 100%);
+    perspective: 1500px;
+    perspective-origin: 50% 45%;
+    overflow-x: hidden;
+  }
+  /* .slot reserves the scaled footprint, .scaler does the down-scale on
+     small screens, .phone keeps the tilt so the pivot stays centred. */
+  .slot { transform-style: preserve-3d; }
+  .scaler { width: 375px; height: 812px; transform-origin: 0 0; transform-style: preserve-3d; }
+
+  .phone {
+    position: relative;
+    width: 375px;
+    height: 812px;
+    background: rgb(255,255,255);
+    border-radius: 38px;
+    overflow: hidden;
+    box-shadow: 0 60px 90px -40px rgba(46,34,20,0.55), 0 8px 24px rgba(46,34,20,0.14);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* ---------- 3D layers ---------- */
+  .layer {
+    position: absolute;
+    left: -29px;
+    top: 0;
+    width: 698px;
+    height: 517px;
+    display: block;
+  }
+  #layerB {
+    pointer-events: none;
+    filter: drop-shadow(0 10px 12px rgba(30,26,20,0.34));
+  }
+
+  /* ---------- top chrome ---------- */
+  .chrome { position: absolute; left: 0; top: 0; width: 375px; height: 400px; will-change: transform; }
+
+  .back { position: absolute; left: 20px; top: 78px; width: 20px; height: 20px; overflow: hidden; }
+  .back img { position: absolute; left: 7.5px; top: 5px; width: 5px; height: 10px; }
+
+  .search {
+    position: absolute; left: 75px; top: 71px; width: 180px; height: 28px;
+    border-radius: 999px; background: rgb(244,240,235);
+    display: flex; gap: 8px; padding: 0 8px; align-items: center;
+    box-shadow: 0 2px 10px rgba(40,30,20,0.10);
+  }
+  .search .ico { position: relative; width: 20px; height: 20px; overflow: hidden; flex-shrink: 0; }
+  .search .ico img { position: absolute; left: 2.5px; top: 2.5px; width: 15px; height: 15px; }
+  .search span { font-size: 16px; line-height: 28px; color: rgb(117,117,117); }
+
+  .bell { position: absolute; left: 279px; top: 69px; width: 36px; height: 38.662px; display: flex; align-items: center; justify-content: center; }
+  .bell img { width: 24px; height: 26.662px; }
+  .trips { position: absolute; left: 330px; top: 69px; width: 33.333px; height: 38.667px; display: flex; align-items: center; justify-content: center; }
+  .trips img { width: 21.333px; height: 26.667px; }
+
+  .party {
+    position: absolute; left: 30px; top: 119px; width: 176px; height: 60px;
+    border-radius: 20px; background: rgba(117,117,117,0.94);
+    display: flex; gap: 4px; padding: 10px; justify-content: center; align-items: center;
+    box-shadow: 0 10px 24px rgba(40,30,20,0.22);
+  }
+  .party .face {
+    width: 40px; height: 40px; border-radius: 9999px; flex-shrink: 0;
+    background: url(assets/avatar.png) center / cover no-repeat;
+  }
+  .party .more {
+    width: 24px; height: 30px; border-radius: 8px; background: rgb(245,245,245);
+    display: flex; align-items: center; justify-content: center; padding: 5px 4px; flex-shrink: 0;
+    font-family: Inter, -apple-system, sans-serif; font-size: 14px; line-height: 1.4; color: rgb(117,117,117);
+  }
+
+  .weather { position: absolute; left: 232px; top: 129px; width: 114px; height: 40px; display: flex; gap: 10px; align-items: center; }
+  .weather .ico { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .weather img { height: 34px; width: auto; }
+  .weather span { font-size: 16px; font-weight: 650; line-height: 24px; color: rgb(117,117,117); }
+
+  /* ---------- content sheet ---------- */
+  .sheet { position: absolute; left: 0; top: 0; width: 375px; height: 812px; will-change: transform; }
+  .sheet .panel {
+    position: absolute; left: 0; top: 393px; width: 375px; height: 543px;
+    border-radius: 100px 100px 0 0; background: rgb(217,217,217);
+    box-shadow: 0 -18px 40px rgba(40,30,20,0.18);
+  }
+  .country { position: absolute; left: 94px; top: 437px; width: 164px; height: 28px; margin: 0; font-size: 16px; font-weight: 650; text-align: center; line-height: 24px; color: rgb(0,0,0); }
+  .city { position: absolute; left: 133px; top: 469px; width: 86px; height: 40px; margin: 0; font-size: 20px; font-weight: 650; text-align: center; line-height: 28px; color: rgb(0,0,0); }
+  .save { position: absolute; left: 288px; top: 437px; width: 32px; height: 32px; overflow: hidden; }
+  .save img { position: absolute; left: 2.667px; top: 2.667px; width: 26.667px; height: 25.36px; }
+
+  .filters { position: absolute; left: 17px; top: 520px; width: 340px; height: 34px; overflow: hidden; display: flex; gap: 17px; align-items: center; }
+  .chip {
+    height: 34px; border-radius: 999px; display: flex; gap: 9px; padding: 5px 10px;
+    justify-content: center; align-items: center; flex-shrink: 0;
+    font-size: 16px; font-weight: 700; line-height: 24px; white-space: nowrap; color: rgb(0,0,0);
+  }
+  .chip--plain { font-size: 20px; }
+  .chip--fill { background: rgb(244,240,235); }
+  .chip .ico { position: relative; width: 20px; height: 20px; overflow: hidden; flex-shrink: 0; }
+  .chip .ico img { position: absolute; }
+  .ic-down { left: 5px; top: 7.5px; width: 10px; height: 5px; }
+  .ic-cal  { left: 2.5px; top: 1.667px; width: 15px; height: 16.667px; }
+  .ic-usr  { left: 0.833px; top: 2.5px; width: 18.333px; height: 15px; }
+
+  .cards {
+    position: absolute; left: 20px; top: 574px; width: 337px; height: 150px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    display: flex; align-items: center; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cards::-webkit-scrollbar { display: none; }
+  .card { position: relative; width: 310px; height: 150px; flex-shrink: 0; scroll-snap-align: start; }
+  .card .bg { position: absolute; left: 0; top: 0; width: 300px; height: 150px; border-radius: 10px; background: rgb(244,240,235); }
+  .card .shot { position: absolute; left: 0; top: 0; width: 160px; height: 150px; border-radius: 10px; background-position: center; background-size: cover; background-repeat: no-repeat; }
+  .card .body { position: absolute; left: 150px; top: 10px; width: 160px; height: 123px; display: flex; flex-direction: column; gap: 10px; justify-content: center; align-items: center; }
+  .card .label {
+    height: 25px; border-radius: 10px; background: rgb(239,231,220);
+    display: flex; align-items: center; justify-content: center; padding: 0 20px; flex-shrink: 0;
+    font-size: 16px; font-weight: 700; line-height: 24px; white-space: nowrap; color: rgb(0,0,0);
+  }
+  .card .desc { width: 150px; margin: 0; font-size: 14px; line-height: 22px; color: rgb(117,117,117); text-wrap: pretty; }
+
+  /* ---------- tab bar ---------- */
+  .tabbar-bg { position: absolute; left: 0; top: 762px; width: 375px; height: 79px; border-radius: 20px; background: rgb(239,231,220); }
+  .tabbar { position: absolute; left: 24px; top: 773px; width: 328px; height: 32px; display: flex; gap: 42px; align-items: center; }
+  .tabbar a { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .tabbar img { height: 26px; width: auto; }
+
+  /* ---------- hint ---------- */
+  .hint {
+    flex-shrink: 0; max-width: 34ch; margin: 0;
+    font-size: 12px; letter-spacing: 0.04em; line-height: 1.5;
+    color: rgba(70,58,44,0.55); text-align: center; pointer-events: none;
+  }
+  @media (max-height: 560px) { .hint { display: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .chrome, .phone { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <h1>Brittany</h1>
-    <p class="tagline">这里是我的个人作品集。目前是一个占位版本，内容还在整理中。</p>
-    <div class="links">
-      <a href="https://github.com/Brittany02">GitHub</a>
-      <a href="mailto:yingyangzhou3@gmail.com">Email</a>
+<main class="stage" id="stage">
+  <div class="slot" id="slot">
+    <div class="scaler" id="scaler">
+      <div class="phone" id="phone">
+
+        <canvas class="layer" id="layerA" width="698" height="517" aria-hidden="true"></canvas>
+
+        <div class="chrome" id="chrome">
+          <div class="back"><img src="assets/ic-chevron-left.svg" alt="Back" /></div>
+
+          <div class="search">
+            <div class="ico"><img src="assets/ic-search.svg" alt="" /></div>
+            <span>Search......</span>
+          </div>
+
+          <div class="bell"><img src="assets/ic-bell.svg" alt="Notifications" /></div>
+          <div class="trips"><img src="assets/ic-clipboard.svg" alt="Trips" /></div>
+
+          <div class="party">
+            <div class="face"></div>
+            <div class="face"></div>
+            <div class="face"></div>
+            <div class="more">+1</div>
+          </div>
+
+          <div class="weather">
+            <div class="ico"><img src="assets/ic-moon.svg" alt="" /></div>
+            <span>27˚</span>
+          </div>
+        </div>
+
+        <div class="sheet" id="sheet">
+          <div class="panel"></div>
+          <p class="country">🇨🇭 Switzerland</p>
+          <h1 class="city">Bern</h1>
+          <div class="save"><img src="assets/ic-star.svg" alt="Save" /></div>
+
+          <div class="filters">
+            <div class="chip chip--plain">
+              <span>Recommended travel plans</span>
+              <div class="ico"><img class="ic-down" src="assets/ic-chevron-down.svg" alt="" /></div>
+            </div>
+            <div class="chip chip--fill">
+              <span>10/17/2025</span>
+              <div class="ico"><img class="ic-cal" src="assets/ic-calendar.svg" alt="" /></div>
+            </div>
+            <div class="chip chip--fill">
+              <span>1-2</span>
+              <div class="ico"><img class="ic-usr" src="assets/ic-users.svg" alt="" /></div>
+            </div>
+          </div>
+
+          <div class="cards">
+            <article class="card">
+              <div class="bg"></div>
+              <div class="shot" style="background-image: url(assets/card-1.png);"></div>
+              <div class="body">
+                <div class="label">Old town</div>
+                <p class="desc">Discover Bern’s old town and charming streets.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="bg"></div>
+              <div class="shot" style="background-image: url(assets/card-2.png);"></div>
+              <div class="body">
+                <div class="label">Bear park</div>
+                <p class="desc">Visit the Bear Park and enjoy river views.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="bg"></div>
+              <div class="shot" style="background-image: url(assets/landscape.png);"></div>
+              <div class="body">
+                <div class="label">Chocolate</div>
+                <p class="desc">Taste Swiss cheese and chocolate delights.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <canvas class="layer" id="layerB" width="698" height="517" aria-hidden="true"></canvas>
+
+        <div class="tabbar-bg"></div>
+        <nav class="tabbar">
+          <a href="#"><img src="assets/nav-home.svg" alt="Home" /></a>
+          <a href="#"><img src="assets/nav-calendar.svg" alt="Calendar" /></a>
+          <a href="#"><img src="assets/nav-plus.svg" alt="Add" /></a>
+          <a href="#"><img src="assets/nav-send.svg" alt="Explore" /></a>
+          <a href="https://github.com/Brittany02"><img src="assets/nav-github.svg" alt="Profile" /></a>
+        </nav>
+
+      </div>
     </div>
-  </header>
+  </div>
 
-  <section>
-    <h2>关于</h2>
-    <p>用一两段话介绍你自己：你在做什么、擅长什么、正在学什么、想找什么样的机会。这部分是访客最先读的内容，建议写得具体一点。</p>
-  </section>
+  <p class="hint" id="hint">Move your cursor — or tilt your device — to shift the depth.</p>
+</main>
 
-  <section>
-    <h2>项目</h2>
+<script>
+(() => {
+  'use strict';
 
-    <div class="project">
-      <h3>项目名称一</h3>
-      <p>一句话说明这个项目解决了什么问题，以及你在其中负责的部分。</p>
-      <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span></div>
-    </div>
+  /* Tunables — same knobs the design file exposed. */
+  const CFG = {
+    depthStrength: 1,     // 0 – 2, overall parallax amount
+    popOut: true,         // foreground foliage spilling over the sheet
+    popCutoff: 0.38,      // 0.2 – 0.8, how much foliage is treated as foreground
+    autoSway: true,       // idle drift when the pointer is still
+    showDepth: false      // debug: render the depth map instead of the photo
+  };
 
-    <div class="project">
-      <h3>项目名称二</h3>
-      <p>另一个项目的简介。可以附上仓库链接或在线演示地址。</p>
-      <div class="tags"><span class="tag">JavaScript</span></div>
-    </div>
-  </section>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) CFG.autoSway = false;
 
-  <footer>
-    &copy; <span id="year"></span> Brittany · 由 GitHub Pages 托管
-  </footer>
+  const VS = `attribute vec2 p; varying vec2 vUv;
+void main(){ vUv = vec2(p.x*0.5+0.5, 0.5-p.y*0.5); gl_Position = vec4(p,0.0,1.0); }`;
 
-</div>
-<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  const FS = `precision highp float;
+varying vec2 vUv;
+uniform sampler2D uImg, uDepth;
+uniform vec2 uShift, uRes;
+uniform float uMode, uSheetY, uDebug, uCut, uScale;
+void main(){
+  vec2 uv0 = (vUv - 0.5) * uScale + 0.5;
+  vec2 uv = uv0;
+  for(int i=0;i<5;i++){
+    float dd = texture2D(uDepth, uv).r;
+    uv = uv0 + uShift * (dd - 0.42);
+  }
+  vec4 s = texture2D(uDepth, uv);
+  vec3 c = texture2D(uImg, uv).rgb;
+  float a = 1.0;
+  if(uMode > 0.5){
+    float y = vUv.y * uRes.y;
+    float x = vUv.x * uRes.x - 29.0;
+    float ey = uSheetY;
+    if(x < 100.0){ float dx = 100.0 - x; ey = 493.0 - sqrt(max(0.0, 10000.0 - dx*dx)); }
+    else if(x > 275.0){ float dx = x - 275.0; ey = 493.0 - sqrt(max(0.0, 10000.0 - dx*dx)); }
+    float side = mix(0.42, 1.0, smoothstep(45.0, 135.0, abs(x - 187.0)));
+    float spill = smoothstep(ey - 2.0, ey + 7.0, y)
+                * (1.0 - smoothstep(ey + 28.0, ey + 94.0, y))
+                * (1.0 - smoothstep(uRes.y - 58.0, uRes.y - 6.0, y));
+    a = smoothstep(uCut - 0.09, uCut + 0.11, s.g * side) * spill;
+  }
+  if(uDebug > 0.5){ c = vec3(s.r, s.g, s.g); a = 1.0; }
+  gl_FragColor = vec4(c * a, a);
+}`;
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), slot = $('slot'), scaler = $('scaler');
+  const phone = $('phone'), sheet = $('sheet'), chrome = $('chrome');
+  const canvasA = $('layerA'), canvasB = $('layerB');
+
+  /* ---------- fit the 375×812 frame into whatever viewport we get ---------- */
+  const hint = $('hint');
+  function fit(){
+    // A hidden//detached tab can report a 0×0 viewport — keep the last good fit.
+    if(window.innerWidth < 1 || window.innerHeight < 1) return;
+    // 96 = the stage's vertical padding; the hint sits below the frame.
+    const hintH = hint.offsetParent ? hint.offsetHeight + 16 : 0;
+    const room = window.innerHeight - 96 - hintH;
+    const s = Math.min(1, (window.innerWidth - 48) / 375, room / 812);
+    const k = Math.max(0.4, s);
+    scaler.style.transform = 'scale(' + k + ')';
+    slot.style.width = (375 * k) + 'px';
+    slot.style.height = (812 * k) + 'px';
+  }
+  // Re-measure on the next frame too: on resize/orientation change the new
+  // viewport metrics aren't always readable yet during the event itself.
+  function refit(){ fit(); requestAnimationFrame(fit); }
+  refit();
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', refit);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+
+  /* ---------- depth map, derived from the photo itself ---------- */
+  const smooth = (e0, e1, v) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+  function blur(src, w, h, r){
+    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+      let s = 0, n = 0;
+      for(let i = -r; i <= r; i++){ const xx = Math.min(w - 1, Math.max(0, x + i)); s += src[y * w + xx]; n++; }
+      tmp[y * w + x] = s / n;
+    }
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+      let s = 0, n = 0;
+      for(let i = -r; i <= r; i++){ const yy = Math.min(h - 1, Math.max(0, y + i)); s += tmp[yy * w + x]; n++; }
+      out[y * w + x] = s / n;
+    }
+    return out;
+  }
+
+  function buildDepth(img){
+    const dw = 340, dh = Math.max(2, Math.round(340 * img.height / img.width));
+    const c = document.createElement('canvas');
+    c.width = dw; c.height = dh;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, dw, dh);
+    const px = x.getImageData(0, 0, dw, dh).data;
+    let d = new Float32Array(dw * dh);   // smooth depth, drives the parallax
+    let m = new Float32Array(dw * dh);   // sharp foreground-foliage mask
+    for(let y = 0; y < dh; y++){
+      const t = y / (dh - 1);
+      const yT = smooth(0.12, 1.0, t);
+      const yM = smooth(0.34, 0.72, t);
+      for(let xi = 0; xi < dw; xi++){
+        const i = (y * dw + xi) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const veg = Math.min(1, Math.max(0, (g - b) / 48));
+        const dark = smooth(0.56, 0.24, lum);
+        d[y * dw + xi] = Math.min(1, Math.max(0, 0.08 + 0.46 * yT + 0.55 * veg * yT + 0.22 * (1 - lum) * yT));
+        m[y * dw + xi] = Math.min(1, Math.max(0, veg * dark * yM * 1.5 - 0.12));
+      }
+    }
+    d = blur(d, dw, dh, 5);
+    d = blur(d, dw, dh, 5);
+    m = blur(m, dw, dh, 1);
+    const out = x.createImageData(dw, dh);
+    for(let i = 0; i < dw * dh; i++){
+      out.data[i * 4] = Math.round(d[i] * 255);
+      out.data[i * 4 + 1] = Math.round(m[i] * 255);
+      out.data[i * 4 + 2] = 0;
+      out.data[i * 4 + 3] = 255;
+    }
+    x.putImageData(out, 0, 0);
+    return c;
+  }
+
+  /* ---------- WebGL layer ---------- */
+  function compile(gl, type, src){
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
+    return s;
+  }
+
+  function makeLayer(canvas, mode, img, depth){
+    if(!canvas) return null;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(698 * dpr);
+    canvas.height = Math.round(517 * dpr);
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if(!gl){
+      // No WebGL: show the flat photo behind the UI, drop the pop-out layer.
+      if(mode > 0.5) canvas.style.display = 'none';
+      else canvas.style.background = 'url(assets/landscape.png) center / cover no-repeat';
+      return null;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const mk = (src) => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      return t;
+    };
+    gl.activeTexture(gl.TEXTURE0); mk(img);
+    gl.activeTexture(gl.TEXTURE1); mk(depth);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uImg'), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uDepth'), 1);
+    gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), 698, 517);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uMode'), mode);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uSheetY'), 393);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uScale'), mode > 0.5 ? 0.905 : 0.93);
+    const uShift = gl.getUniformLocation(prog, 'uShift');
+    const uDebug = gl.getUniformLocation(prog, 'uDebug');
+    const uCut = gl.getUniformLocation(prog, 'uCut');
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+    return (sx, sy, dbg, cut) => {
+      gl.uniform2f(uShift, sx, sy);
+      gl.uniform1f(uDebug, dbg);
+      gl.uniform1f(uCut, cut);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+  }
+
+  /* ---------- input ---------- */
+  let px = 0, py = 0, cx = 0, cy = 0, act = 0;
+  let drawA = null, drawB = null, raf = 0;
+
+  function onMove(e){
+    const r = stage.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    px = Math.max(-1, Math.min(1, (t.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    py = Math.max(-1, Math.min(1, (t.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+    act = 1;
+  }
+  function onTilt(e){
+    if(e.gamma == null) return;
+    px = Math.max(-1, Math.min(1, e.gamma / 28));
+    py = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 28));
+    act = 1;
+  }
+  window.addEventListener('mousemove', onMove, { passive: true });
+  window.addEventListener('touchmove', onMove, { passive: true });
+  window.addEventListener('deviceorientation', onTilt, true);
+
+  /* ---------- frame loop ---------- */
+  function loop(ts){
+    raf = requestAnimationFrame(loop);
+    const t = ts / 1000;
+    const sway = CFG.autoSway ? Math.max(0, 1 - act) : 0;
+    act = Math.max(0, act - 0.0055);
+    const tx = px * (1 - sway) + Math.sin(t * 0.55) * 0.8 * sway;
+    const ty = py * (1 - sway) + Math.sin(t * 0.37 + 1.2) * 0.45 * sway;
+    cx += (tx - cx) * 0.07;
+    cy += (ty - cy) * 0.07;
+
+    const s = CFG.depthStrength;
+    const dbg = CFG.showDepth ? 1 : 0;
+    const cut = CFG.popCutoff;
+    const sx = -cx * 0.0135 * s, sy = -cy * 0.0075 * s;
+    if(drawA) drawA(sx, sy, dbg, cut);
+    if(drawB) drawB(sx * 1.55, sy * 1.55, 0, cut);
+
+    canvasB.style.opacity = (CFG.popOut && !dbg) ? 1 : 0;
+    sheet.style.transform  = 'translate3d(' + (cx * 5.5 * s).toFixed(2) + 'px,' + (cy * 3 * s).toFixed(2) + 'px,0)';
+    chrome.style.transform = 'translate3d(' + (cx * 8 * s).toFixed(2) + 'px,' + (cy * 4.5 * s).toFixed(2) + 'px,0)';
+    phone.style.transform  = 'rotateY(' + (cx * 4.5).toFixed(2) + 'deg) rotateX(' + (-cy * 3.2).toFixed(2) + 'deg)';
+  }
+
+  /* ---------- boot ---------- */
+  const img = new Image();
+  img.onload = () => {
+    const depth = buildDepth(img);
+    drawA = makeLayer(canvasA, 0, img, depth);
+    drawB = makeLayer(canvasB, 1, img, depth);
+    raf = requestAnimationFrame(loop);
+  };
+  img.onerror = () => { console.warn('hero image failed to load'); };
+  img.src = 'assets/landscape.png';
+
+  // Pause the loop while the tab is hidden.
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ cancelAnimationFrame(raf); raf = 0; }
+    else { refit(); if(!raf && drawA) raf = requestAnimationFrame(loop); }
+  });
+})();
+</script>
 </body>
 </html>
