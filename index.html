@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brittany · Portfolio</title>
+<meta name="description" content="Brittany 的个人作品集">
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --fg: #1b1a17;
+    --muted: #6b6862;
+    --line: #e5e1da;
+    --accent: #b0543a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16150f;
+      --fg: #f0ede5;
+      --muted: #9b968c;
+      --line: #2e2c25;
+      --accent: #e08a6c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 96px 0 56px; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
+  .tagline { font-size: 1.1rem; color: var(--muted); margin: 0 0 28px; max-width: 46ch; }
+  .links { display: flex; flex-wrap: wrap; gap: 20px; }
+  .links a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  .links a:hover { border-bottom-color: var(--accent); }
+  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 24px; font-weight: 600; }
+  .project { margin-bottom: 32px; }
+  .project:last-child { margin-bottom: 0; }
+  .project h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .project p { margin: 0 0 8px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+  footer { padding: 40px 0 72px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Brittany</h1>
+    <p class="tagline">这里是我的个人作品集。目前是一个占位版本，内容还在整理中。</p>
+    <div class="links">
+      <a href="https://github.com/Brittany02">GitHub</a>
+      <a href="mailto:yingyangzhou3@gmail.com">Email</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>关于</h2>
+    <p>用一两段话介绍你自己：你在做什么、擅长什么、正在学什么、想找什么样的机会。这部分是访客最先读的内容，建议写得具体一点。</p>
+  </section>
+
+  <section>
+    <h2>项目</h2>
+
+    <div class="project">
+      <h3>项目名称一</h3>
+      <p>一句话说明这个项目解决了什么问题，以及你在其中负责的部分。</p>
+      <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span></div>
+    </div>
+
+    <div class="project">
+      <h3>项目名称二</h3>
+      <p>另一个项目的简介。可以附上仓库链接或在线演示地址。</p>
+      <div class="tags"><span class="tag">JavaScript</span></div>
+    </div>
+  </section>
+
+  <footer>
+    &copy; <span id="year"></span> Brittany · 由 GitHub Pages 托管
+  </footer>
+
+</div>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
