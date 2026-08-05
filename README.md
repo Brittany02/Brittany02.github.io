@@ -56,6 +56,8 @@ Those were matched to the page's own alt text and renamed:
 | Where | Source |
 | --- | --- |
 | `photos/p01–p22` | the 22 unique photos in `uploads/`, matched one-to-one against the captions in the design file, resized to 1600px (55MB → 6.6MB) |
+| `photos/p23` | added in the second drop |
+| `portraits/` | the three portrait/working shots |
 | `posters/poster5.jpg` | `ChatGPT Image 2025年12月15日 02_09_39.png` — the Artistry Hub poster named in the alt text |
 | `work/*` | the project screenshots, renamed from CJK filenames to ASCII |
 | `media/*` | the three referenced videos |
@@ -71,13 +73,15 @@ videos, two error screenshots — were left out of the repo. They are still in
 
 ## Filling the empty slots
 
-Sixteen slots have no image yet: the three portraits, four posters, and nine
-inside the project stories. Each renders a labelled placeholder. To fill one,
-put a path in `SLOTS` at the bottom of `projects.js`:
+A second drop of `uploads/` supplied the posters, portraits and project slides,
+so fifteen of the sixteen placeholders are now filled. One is left:
+`story-travel-03` ("Survey findings / persona boards") — nothing in `uploads/`
+matches it. To fill it, or to change any other, put a path in `SLOTS` at the
+bottom of `projects.js`:
 
 ```js
 const SLOTS = {
-  "home-portrait": "assets/work/my-portrait.jpg",   // was ""
+  "story-travel-03": "assets/work/survey.jpg",   // was ""
   ...
 };
 ```
