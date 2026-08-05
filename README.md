@@ -1,45 +1,92 @@
 # Brittany02.github.io
 
-**Bern · Travel Concept** — a naked-eye 3D travel app concept, built as a single
-static page.
+Portfolio of Yingyang (Brittany) Zhou — six rooms (Home, About, Projects,
+Photography, Resume, Contact), bilingual EN/中文, day/night, and six project
+stories that open as full-screen overlays.
 
-The landscape has no pre-authored depth map. On load the photo is downsampled to
-340px wide and a depth map is derived from it in JavaScript (luminance, a
-green-minus-blue vegetation term, and a vertical gradient), blurred, then packed
-into a texture: red = smooth depth driving the parallax, green = a sharp
-foreground-foliage mask. Two WebGL layers sample it — one for the photo, one for
-the foliage that spills over the content sheet — and the UI layers slide at
-different rates, so the scene gains depth as you move the cursor or tilt a phone.
+Static: no build step, no framework, no dependencies beyond Google Fonts.
 
 ## Files
 
 ```
-index.html      the whole page — markup, styles and the WebGL renderer
-assets/         landscape, cards, avatar and icons
+index.html    markup + styles + the room shell
+app.js        rooms, language, night mode, bubbles, story overlay, lightbox
+projects.js   all project copy, resume rows, photo captions, media wiring
+assets/
+  photos/     p01–p22, the photography grid
+  work/       project imagery used in covers, heroes and chapters
+  media/      the three project videos
+  posters/    poster5.jpg
+  resume/     Yingyang-Zhou-Resume.pdf
+bern/         the earlier naked-eye 3D page, kept at /bern/
 ```
 
-No build step and no dependencies. Because the depth map is built with
-`getImageData`, the page must be served over HTTP rather than opened as a
-`file://` URL, or the canvas is tainted and the 3D layers stay blank:
+Serve over HTTP rather than opening as `file://`:
 
 ```bash
 python3 -m http.server 4173
 ```
 
+## Where this came from
+
+Ported from `Brittany Portfolio.dc.html`. That file is a design-tool document:
+an `<x-dc>` template plus a `DCLogic` component, driven by `support.js`, which
+requires `window.React` and `window.ReactDOM`. Neither is ever loaded — not in
+the design file and not in the `github-pages/` export — so the export renders
+nothing in a browser. The template and component were rewritten here as plain
+DOM code. Behaviour is unchanged; project text is copied verbatim.
+
+Two things were fixed on the way:
+
+- **`componentDidMount` was declared twice** (design file lines 1262 and 1399).
+  The second declaration silently replaced the first, so `applyTheme`,
+  `buildBlobs`, `buildDecor` and the pointer-parallax listeners never ran — the
+  drifting blobs and floating poppable bubbles were dead. Both bodies run now.
+- **`<image-slot>` state was missing.** That element persists dropped images in
+  a `.image-slots.state.json` sidecar which the export did not include, so all
+  17 slots arrived empty. See below.
+
+## Images
+
+The design file referenced `assets/photos/p01–p22.jpg`, `assets/posters/`
+and the resume PDF, but the export shipped no `assets/` directory at all —
+only `uploads/`, holding 57 files under names like `截屏2026-08-05 16.05.01.png`.
+Those were matched to the page's own alt text and renamed:
+
+| Where | Source |
+| --- | --- |
+| `photos/p01–p22` | the 22 unique photos in `uploads/`, matched one-to-one against the captions in the design file, resized to 1600px (55MB → 6.6MB) |
+| `posters/poster5.jpg` | `ChatGPT Image 2025年12月15日 02_09_39.png` — the Artistry Hub poster named in the alt text |
+| `work/*` | the project screenshots, renamed from CJK filenames to ASCII |
+| `media/*` | the three referenced videos |
+| `resume/` | `Resume修改 - Yingyang Zhou V3.pdf` |
+
+Three of the four Caruth Hall shots (`p18`, `p19`, `p20`) are the one guess in
+that table — all three are the same building from similar angles, so swap them
+in `projects.js` if they landed in the wrong order.
+
+Files in `uploads/` that nothing referenced — the project PDFs, duplicate
+videos, two error screenshots — were left out of the repo. They are still in
+`Portfolio site with interactive rooms.zip`.
+
+## Filling the empty slots
+
+Sixteen slots have no image yet: the three portraits, four posters, and nine
+inside the project stories. Each renders a labelled placeholder. To fill one,
+put a path in `SLOTS` at the bottom of `projects.js`:
+
+```js
+const SLOTS = {
+  "home-portrait": "assets/work/my-portrait.jpg",   // was ""
+  ...
+};
+```
+
+That object is the only place to edit — it replaces the design tool's
+drag-and-drop sidecar.
+
 ## Tuning
 
-The `CFG` object at the top of the script in `index.html` holds the knobs:
-
-| Key | Default | Effect |
-| --- | --- | --- |
-| `depthStrength` | `1` | Overall parallax amount (0–2) |
-| `popOut` | `true` | Foliage spilling over the content sheet |
-| `popCutoff` | `0.38` | How much foliage counts as foreground (0.2–0.8) |
-| `autoSway` | `true` | Idle drift when the pointer is still |
-| `showDepth` | `false` | Debug: render the depth map instead of the photo |
-
-## Fallbacks
-
-Without WebGL the flat landscape is shown behind the UI and the pop-out layer is
-dropped. `prefers-reduced-motion` turns off the idle sway. The 375×812 frame is
-scaled down to fit short or narrow viewports.
+`CFG` at the top of `app.js`: `language` (`'en'`/`'zh'`), `motionLevel` (1–10,
+controls how many blobs, bubbles and twinkles spawn), `nightMode`.
+`prefers-reduced-motion` disables the animation and parallax.

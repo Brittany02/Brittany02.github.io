@@ -1,537 +1,682 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bern · Travel Concept</title>
-<meta name="description" content="A naked-eye 3D travel app concept for Bern, Switzerland — depth-mapped parallax rendered in WebGL.">
-<meta name="theme-color" content="#f4f0eb">
-<meta property="og:title" content="Bern · Travel Concept">
-<meta property="og:description" content="A naked-eye 3D travel app concept for Bern, Switzerland.">
+<title>Brittany · Yingyang Zhou — Designer, Researcher, Photographer</title>
+<meta name="description" content="Portfolio of Yingyang (Brittany) Zhou — human-centered designer, design researcher and campus photographer at SMU. Service design, UX/UI, product design and photography.">
+<meta name="theme-color" content="#FFF7FB">
+<meta property="og:title" content="Brittany · Yingyang Zhou">
+<meta property="og:description" content="Human-centered designer with an engineer's brain — research turned into products with warmth and curiosity.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/landscape.png">
-<link rel="preload" as="image" href="assets/landscape.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🏔️</text></svg>">
+<meta property="og:image" content="assets/photos/p01.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🫧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Karla:ital,wght@0,300;0,400;0,500;1,400&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: rgb(244,240,235);
-    -webkit-font-smoothing: antialiased;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  }
-  a { color: rgb(33,33,33); text-decoration: none; }
-  a:hover { color: rgb(117,117,117); }
-  img { display: block; }
+/* ============================ tokens ============================ */
+:root{
+  --ink:#4A3D57; --dim:#82758F; --acc:#C77FA6;
+  --glass:rgba(255,255,255,.52); --edge:rgba(255,255,255,.82);
+  --sheet:rgba(255,250,252,.72); --toggle-bg:rgba(255,255,255,.6);
+  --night-on:0; --blob-a:.75;
+  --en-d:block; --cn-d:none; --en-i:inline; --cn-i:none; --en-f:flex; --cn-f:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#FFF7FB}
+body{font-family:Karla,'Noto Sans SC',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+::selection{background:rgba(255,190,214,.6)}
+a{color:var(--acc);text-decoration:none}
+a:hover{color:var(--ink)}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:Quicksand,'Noto Sans SC',sans-serif}
 
-  /* ---------- stage ---------- */
-  .stage {
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    padding: 48px 24px;
-    background: radial-gradient(120% 90% at 50% 0%, rgb(249,246,242) 0%, rgb(238,232,224) 70%, rgb(230,222,212) 100%);
-    perspective: 1500px;
-    perspective-origin: 50% 45%;
-    overflow-x: hidden;
-  }
-  /* .slot reserves the scaled footprint, .scaler does the down-scale on
-     small screens, .phone keeps the tilt so the pivot stays centred. */
-  .slot { transform-style: preserve-3d; }
-  .scaler { width: 375px; height: 812px; transform-origin: 0 0; transform-style: preserve-3d; }
+/* language visibility — one toggle flips every pair on the page */
+.en-d{display:var(--en-d)} .cn-d{display:var(--cn-d)}
+.en-i{display:var(--en-i)} .cn-i{display:var(--cn-i)}
+.en-f{display:var(--en-f)} .cn-f{display:var(--cn-f)}
 
-  .phone {
-    position: relative;
-    width: 375px;
-    height: 812px;
-    background: rgb(255,255,255);
-    border-radius: 38px;
-    overflow: hidden;
-    box-shadow: 0 60px 90px -40px rgba(46,34,20,0.55), 0 8px 24px rgba(46,34,20,0.14);
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
+/* ============================ motion ============================ */
+@keyframes om-rise{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes om-pop{0%{transform:scale(.88);opacity:0}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+@keyframes om-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes om-heartbeat{0%{transform:scale(1)}8%{transform:scale(1.22)}16%{transform:scale(1.02)}26%{transform:scale(1.16)}38%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes om-twinkle{0%,100%{opacity:.35;transform:scale(.9) rotate(0)}50%{opacity:1;transform:scale(1.12) rotate(12deg)}}
+@keyframes om-blob{0%{transform:translate(0,0) scale(1)}33%{transform:translate(4vw,-3vh) scale(1.12)}66%{transform:translate(-3vw,4vh) scale(.94)}100%{transform:translate(0,0) scale(1)}}
+@keyframes om-float{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,-120vh,0)}}
+@keyframes om-sway{0%,100%{margin-left:-18px}50%{margin-left:18px}}
+@keyframes om-burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes om-scene{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes om-open{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes om-shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 
-  /* ---------- 3D layers ---------- */
-  .layer {
-    position: absolute;
-    left: -29px;
-    top: 0;
-    width: 698px;
-    height: 517px;
-    display: block;
-  }
-  #layerB {
-    pointer-events: none;
-    filter: drop-shadow(0 10px 12px rgba(30,26,20,0.34));
-  }
+/* ============================ backdrop ============================ */
+.page{position:relative;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0}
+.bg-day{background:linear-gradient(150deg,#FFEAF3 0%,#FFF7E2 26%,#E8FBEF 52%,#E3F0FF 74%,#F0E9FF 100%)}
+.bg-night{opacity:var(--night-on);transition:opacity 1s ease;background:linear-gradient(150deg,#16112C 0%,#1D1738 30%,#201B3F 60%,#14152E 100%)}
+#blobs{position:fixed;inset:-10vh -10vw;z-index:0;filter:blur(60px);opacity:var(--blob-a);transition:opacity 1s ease;pointer-events:none}
+#decor{position:fixed;inset:0;z-index:1;pointer-events:none;will-change:transform}
 
-  /* ---------- top chrome ---------- */
-  .chrome { position: absolute; left: 0; top: 0; width: 375px; height: 400px; will-change: transform; }
+/* ============================ nav ============================ */
+.topnav{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:40;width:max-content;
+  display:flex;align-items:center;gap:2px;padding:7px 9px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--edge);
+  box-shadow:0 10px 30px rgba(150,120,170,.16),inset 0 1px 0 rgba(255,255,255,.7);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;
+}
+.navbtn{
+  border:0;cursor:pointer;background:transparent;color:inherit;
+  font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:13px;font-weight:600;
+  padding:8px 11px;white-space:nowrap;border-radius:999px;
+  transition:background .25s ease,transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.navbtn:hover{background:rgba(255,255,255,.75);transform:translateY(-2px)}
+.navbtn[aria-current="page"]{background:var(--pill-active,rgba(255,255,255,.85))}
+.navsep{width:1px;height:20px;background:var(--edge);margin:0 5px}
+.toggle{
+  border:0;cursor:pointer;border-radius:999px;background:var(--toggle-bg);color:inherit;
+  font-family:Quicksand,'Noto Sans SC',sans-serif;font-weight:700;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s ease;
+}
+.toggle-lang{min-width:40px;height:30px;font-size:12.5px;letter-spacing:.04em}
+.toggle-lang:hover{transform:translateY(-2px) scale(1.05)}
+.toggle-night{width:30px;height:30px;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.toggle-night:hover{transform:rotate(-18deg) scale(1.08)}
+.bubmeter{display:flex;align-items:center;gap:5px;padding:0 8px}
+.bubmeter i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(199,127,166,.5);background:transparent;transition:background .4s ease}
 
-  .back { position: absolute; left: 20px; top: 78px; width: 20px; height: 20px; overflow: hidden; }
-  .back img { position: absolute; left: 7.5px; top: 5px; width: 5px; height: 10px; }
+/* ============================ rooms ============================ */
+#stage{position:relative;z-index:10;transition:opacity .3s ease,transform .3s ease}
+#stage.fade{opacity:0;transform:translateY(14px) scale(.99)}
+.room{display:none}
+.room.active{display:block;animation:om-scene .55s cubic-bezier(.22,1,.36,1) both}
+.room>section{min-height:100vh;padding:130px 24px 100px}
+.room.center>section{display:grid;place-items:center;padding:130px 24px 90px}
+.wrap{width:100%;max-width:1060px;margin:0 auto}
+.wrap-wide{max-width:1120px}
+.wrap-narrow{max-width:900px}
 
-  .search {
-    position: absolute; left: 75px; top: 71px; width: 180px; height: 28px;
-    border-radius: 999px; background: rgb(244,240,235);
-    display: flex; gap: 8px; padding: 0 8px; align-items: center;
-    box-shadow: 0 2px 10px rgba(40,30,20,0.10);
-  }
-  .search .ico { position: relative; width: 20px; height: 20px; overflow: hidden; flex-shrink: 0; }
-  .search .ico img { position: absolute; left: 2.5px; top: 2.5px; width: 15px; height: 15px; }
-  .search span { font-size: 16px; line-height: 28px; color: rgb(117,117,117); }
+/* glass surfaces */
+.glass{
+  background:var(--glass);border:1px solid var(--edge);
+  box-shadow:0 18px 44px rgba(160,130,185,.16),inset 0 1px 0 rgba(255,255,255,.7);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.pad{padding:30px 32px;border-radius:26px}
 
-  .bell { position: absolute; left: 279px; top: 69px; width: 36px; height: 38.662px; display: flex; align-items: center; justify-content: center; }
-  .bell img { width: 24px; height: 26.662px; }
-  .trips { position: absolute; left: 330px; top: 69px; width: 33.333px; height: 38.667px; display: flex; align-items: center; justify-content: center; }
-  .trips img { width: 21.333px; height: 26.667px; }
+/* home */
+.home-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:44px;align-items:center}
+.eyebrow{margin:0 0 18px;font-family:Quicksand,sans-serif;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.eyebrow-cn{font-family:'Noto Sans SC',sans-serif;font-size:13.5px;font-weight:500;letter-spacing:.3em;text-transform:none}
+.hero-h1{margin:0;font-family:Quicksand,sans-serif;font-size:clamp(44px,7vw,88px);font-weight:700;line-height:1.02;letter-spacing:-.02em}
+.hero-h1.alt{font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:clamp(40px,6.2vw,76px);line-height:1.14;letter-spacing:.01em}
+/* keeps the name and its heart on the same line when the heading wraps */
+.nb{white-space:nowrap}
+.shine{background:linear-gradient(100deg,#E9A0C0,#A8B6F0 40%,#7FD0C0 70%,#F3C06A);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:om-shine 9s linear infinite}
+.heart{display:inline-block;width:.56em;height:.52em;margin-left:.24em;vertical-align:.04em;overflow:visible;transform-origin:50% 40%;animation:om-heartbeat 1.15s cubic-bezier(.4,0,.6,1) infinite;will-change:transform}
+.lede{margin:24px 0 0;max-width:30em;font-size:18.5px;line-height:1.65;text-wrap:pretty}
+.lede.alt{max-width:20em;font-size:17px;line-height:1.9}
+.btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{
+  cursor:pointer;border:1px solid var(--edge);font-family:Quicksand,'Noto Sans SC',sans-serif;
+  font-weight:600;font-size:15px;padding:14px 26px;border-radius:999px;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease;
+}
+.btn-primary{
+  color:#4A3D57;background:linear-gradient(120deg,rgba(255,214,232,.92),rgba(214,236,255,.92));
+  box-shadow:0 10px 24px rgba(190,150,200,.28),inset 0 1px 0 rgba(255,255,255,.8);
+}
+.btn-primary:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 16px 34px rgba(190,150,200,.38),inset 0 1px 0 rgba(255,255,255,.9)}
+.btn-ghost{color:inherit;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn-ghost:hover{transform:translateY(-4px) scale(1.03)}
+.facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:46px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--dim)}
+.bubnote{display:flex;align-items:center;gap:9px;margin:20px 0 0;font-size:14px;line-height:1.6;color:var(--dim)}
+.bubnote .dot{width:13px;height:13px;flex:none;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#B9DCEF 70%);box-shadow:0 3px 8px rgba(160,130,185,.3),inset 0 -2px 5px rgba(255,255,255,.55)}
+.portrait-card{position:relative;padding:16px;border-radius:34px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 24px 60px rgba(160,130,185,.22),inset 0 1px 0 rgba(255,255,255,.75);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);animation:om-bob 7s ease-in-out infinite}
+.portrait-cap{margin:14px 6px 4px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.12em;color:var(--dim)}
 
-  .party {
-    position: absolute; left: 30px; top: 119px; width: 176px; height: 60px;
-    border-radius: 20px; background: rgba(117,117,117,0.94);
-    display: flex; gap: 4px; padding: 10px; justify-content: center; align-items: center;
-    box-shadow: 0 10px 24px rgba(40,30,20,0.22);
-  }
-  .party .face {
-    width: 40px; height: 40px; border-radius: 9999px; flex-shrink: 0;
-    background: url(assets/avatar.png) center / cover no-repeat;
-  }
-  .party .more {
-    width: 24px; height: 30px; border-radius: 8px; background: rgb(245,245,245);
-    display: flex; align-items: center; justify-content: center; padding: 5px 4px; flex-shrink: 0;
-    font-family: Inter, -apple-system, sans-serif; font-size: 14px; line-height: 1.4; color: rgb(117,117,117);
-  }
+/* headings */
+.h-sec{margin:0 0 6px;font-family:Quicksand,sans-serif;font-size:clamp(34px,5vw,56px);font-weight:700;letter-spacing:-.015em}
+.h-sec.alt{font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:clamp(32px,4.6vw,50px);letter-spacing:0}
+.sub{margin:0 0 42px;font-size:15px;color:var(--dim)}
+.rule{display:flex;align-items:baseline;gap:12px;margin:0 0 18px}
+.rule h3{margin:0;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--dim)}
+.rule span{flex:1;height:1px;background:var(--edge)}
 
-  .weather { position: absolute; left: 232px; top: 129px; width: 114px; height: 40px; display: flex; gap: 10px; align-items: center; }
-  .weather .ico { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .weather img { height: 34px; width: auto; }
-  .weather span { font-size: 16px; font-weight: 650; line-height: 24px; color: rgb(117,117,117); }
+/* about */
+.about-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:start}
+.about-col{display:grid;gap:20px}
+.about-grid p{text-wrap:pretty}
+.trait{padding:20px 22px;border-radius:20px;border:1px solid rgba(255,255,255,.7)}
+.trait h4{margin:0 0 8px;font-size:17px;font-weight:700}
+.trait p{margin:0;font-size:14.5px;line-height:1.7;color:var(--dim)}
+.trait p.cn-d{line-height:1.85}
+.traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.chiplist{flex-wrap:wrap;gap:8px}
+.chiplist span{font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.75)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 
-  /* ---------- content sheet ---------- */
-  .sheet { position: absolute; left: 0; top: 0; width: 375px; height: 812px; will-change: transform; }
-  .sheet .panel {
-    position: absolute; left: 0; top: 393px; width: 375px; height: 543px;
-    border-radius: 100px 100px 0 0; background: rgb(217,217,217);
-    box-shadow: 0 -18px 40px rgba(40,30,20,0.18);
-  }
-  .country { position: absolute; left: 94px; top: 437px; width: 164px; height: 28px; margin: 0; font-size: 16px; font-weight: 650; text-align: center; line-height: 24px; color: rgb(0,0,0); }
-  .city { position: absolute; left: 133px; top: 469px; width: 86px; height: 40px; margin: 0; font-size: 20px; font-weight: 650; text-align: center; line-height: 28px; color: rgb(0,0,0); }
-  .save { position: absolute; left: 288px; top: 437px; width: 32px; height: 32px; overflow: hidden; }
-  .save img { position: absolute; left: 2.667px; top: 2.667px; width: 26.667px; height: 25.36px; }
+/* projects */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:26px}
+.proj{
+  text-align:left;cursor:pointer;padding:0;border:1px solid var(--edge);border-radius:30px;overflow:hidden;
+  background:var(--glass);box-shadow:0 20px 46px rgba(160,130,185,.18),inset 0 1px 0 rgba(255,255,255,.7);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:inherit;font:inherit;
+  transition:box-shadow .35s ease,transform .12s ease;transform-style:preserve-3d;
+}
+.proj:hover{box-shadow:0 34px 70px rgba(160,130,185,.3)}
+.proj .cover{height:200px;overflow:hidden}
+.proj .cover img{width:100%;height:200px;object-fit:cover;display:block}
+.proj .body{padding:24px 26px 28px}
+.proj .kicker{display:block;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.proj h3{margin:10px 0 8px;font-size:24px;font-weight:700;line-height:1.2}
+.proj .cn-d h3{font-size:23px;line-height:1.35}
+.proj .blurb{margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--dim)}
+.proj .cn-d .blurb{font-size:14.5px;line-height:1.85}
+.proj .open{font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:13px;font-weight:600;color:var(--ink)}
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.poster{padding:9px;border-radius:22px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 16px 40px rgba(160,130,185,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.poster:hover{transform:translateY(-6px) rotate(-.5deg)}
+.poster img{display:block;width:100%;height:auto;border-radius:15px}
+.drawer{position:relative;margin-top:34px;padding:28px 32px;border-radius:26px;background:rgba(255,255,255,.42);border:1px dashed var(--edge);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 
-  .filters { position: absolute; left: 17px; top: 520px; width: 340px; height: 34px; overflow: hidden; display: flex; gap: 17px; align-items: center; }
-  .chip {
-    height: 34px; border-radius: 999px; display: flex; gap: 9px; padding: 5px 10px;
-    justify-content: center; align-items: center; flex-shrink: 0;
-    font-size: 16px; font-weight: 700; line-height: 24px; white-space: nowrap; color: rgb(0,0,0);
-  }
-  .chip--plain { font-size: 20px; }
-  .chip--fill { background: rgb(244,240,235); }
-  .chip .ico { position: relative; width: 20px; height: 20px; overflow: hidden; flex-shrink: 0; }
-  .chip .ico img { position: absolute; }
-  .ic-down { left: 5px; top: 7.5px; width: 10px; height: 5px; }
-  .ic-cal  { left: 2.5px; top: 1.667px; width: 15px; height: 16.667px; }
-  .ic-usr  { left: 0.833px; top: 2.5px; width: 18.333px; height: 15px; }
+/* photography */
+.masonry{column-count:3;column-gap:18px}
+.shot{break-inside:avoid;margin-bottom:18px;padding:8px;border-radius:24px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 16px 40px rgba(160,130,185,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.shot:hover{transform:translateY(-6px) rotate(-.6deg)}
+.shot:nth-child(even):hover{transform:translateY(-6px) rotate(.6deg)}
+.shot img{display:block;width:100%;height:auto;border-radius:17px;cursor:zoom-in}
 
-  .cards {
-    position: absolute; left: 20px; top: 574px; width: 337px; height: 150px;
-    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-    display: flex; align-items: center; scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-  }
-  .cards::-webkit-scrollbar { display: none; }
-  .card { position: relative; width: 310px; height: 150px; flex-shrink: 0; scroll-snap-align: start; }
-  .card .bg { position: absolute; left: 0; top: 0; width: 300px; height: 150px; border-radius: 10px; background: rgb(244,240,235); }
-  .card .shot { position: absolute; left: 0; top: 0; width: 160px; height: 150px; border-radius: 10px; background-position: center; background-size: cover; background-repeat: no-repeat; }
-  .card .body { position: absolute; left: 150px; top: 10px; width: 160px; height: 123px; display: flex; flex-direction: column; gap: 10px; justify-content: center; align-items: center; }
-  .card .label {
-    height: 25px; border-radius: 10px; background: rgb(239,231,220);
-    display: flex; align-items: center; justify-content: center; padding: 0 20px; flex-shrink: 0;
-    font-size: 16px; font-weight: 700; line-height: 24px; white-space: nowrap; color: rgb(0,0,0);
-  }
-  .card .desc { width: 150px; margin: 0; font-size: 14px; line-height: 22px; color: rgb(117,117,117); text-wrap: pretty; }
+/* resume */
+.res-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:40px}
+.res-block{padding:30px 34px;border-radius:28px}
+.res-block h3{margin:0 0 22px;font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--dim)}
+.row{display:grid;grid-template-columns:124px minmax(0,1fr);gap:20px;align-items:baseline}
+.row .when{font-family:Quicksand,sans-serif;font-size:14px;font-weight:600}
+.row h4{margin:0 0 4px;font-size:19px;font-weight:700}
+.row .adv{margin:0 0 6px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:13.5px;font-weight:600;color:var(--dim)}
+.row p.desc{margin:0;font-size:15px;line-height:1.65;color:var(--dim)}
+.row p.desc.cn-d{line-height:1.85}
 
-  /* ---------- tab bar ---------- */
-  .tabbar-bg { position: absolute; left: 0; top: 762px; width: 375px; height: 79px; border-radius: 20px; background: rgb(239,231,220); }
-  .tabbar { position: absolute; left: 24px; top: 773px; width: 328px; height: 32px; display: flex; gap: 42px; align-items: center; }
-  .tabbar a { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
-  .tabbar img { height: 26px; width: auto; }
+/* contact */
+.contact-card{width:100%;max-width:720px;position:relative;padding:48px 46px 44px;border-radius:34px;text-align:center;background:var(--glass);border:1px solid var(--edge);box-shadow:0 26px 60px rgba(160,130,185,.2),inset 0 1px 0 rgba(255,255,255,.75);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3)}
+.contact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:0 auto}
+.contact-grid>*{padding:20px;border-radius:16px;background:rgba(255,255,255,.5);border:1px solid var(--edge);backdrop-filter:blur(12px);text-align:center}
+.contact-grid .lbl{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.contact-grid .val{margin:0;font-family:Quicksand,'Noto Sans SC',sans-serif;font-weight:600;font-size:14px}
+a.contact-link{display:flex;align-items:center;justify-content:center;color:inherit;transition:background .3s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+a.contact-link:hover{background:rgba(255,255,255,.7);transform:translateY(-4px)}
 
-  /* ---------- hint ---------- */
-  .hint {
-    flex-shrink: 0; max-width: 34ch; margin: 0;
-    font-size: 12px; letter-spacing: 0.04em; line-height: 1.5;
-    color: rgba(70,58,44,0.55); text-align: center; pointer-events: none;
-  }
-  @media (max-height: 560px) { .hint { display: none; } }
+/* hidden collectible bubbles */
+.star{border:0;padding:0;cursor:pointer;border-radius:50%;box-shadow:0 5px 14px rgba(160,130,185,.34),inset 0 -3px 7px rgba(255,255,255,.55);transition:transform .3s ease}
+.star:hover{transform:scale(1.4)}
+.star.gone{display:none}
 
-  @media (prefers-reduced-motion: reduce) {
-    .sheet, .chrome, .phone { transition: none !important; }
-  }
+/* fillable slots */
+.slot{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:18px;border-radius:inherit;color:var(--dim);
+  font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:13px;line-height:1.5;
+  background:linear-gradient(140deg,rgba(255,226,240,.5),rgba(226,240,255,.42));
+  border:1px dashed rgba(199,127,166,.45);
+}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot.filled{padding:0;border:0;background:none}
+
+/* project story modal */
+.modal{position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--sheet);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);animation:om-open .5s cubic-bezier(.22,1,.36,1) both}
+.modal[hidden]{display:none}
+.modal-close{position:fixed;top:20px;right:22px;z-index:70;cursor:pointer;width:44px;height:44px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);color:inherit;font-size:18px;line-height:1;box-shadow:0 10px 26px rgba(160,130,185,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.modal-close:hover{transform:rotate(90deg) scale(1.08)}
+.modal-inner{max-width:860px;margin:0 auto;padding:96px 24px 120px}
+.modal .kicker{margin:0 0 14px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--dim)}
+.modal h1{margin:0 0 12px;font-size:clamp(36px,5.6vw,62px);font-weight:700;line-height:1.08;letter-spacing:-.01em}
+.modal .lede{margin:0 0 34px;font-size:19px;line-height:1.7;max-width:32em}
+.metarow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px}
+.metarow span{font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:8px 15px;border-radius:999px;background:var(--glass);border:1px solid var(--edge)}
+.hero-frame{border-radius:28px;overflow:hidden;border:1px solid var(--edge);box-shadow:0 24px 60px rgba(160,130,185,.18);margin-bottom:56px}
+.hero-frame img,.hero-frame .slot{width:100%;display:block}
+.hero-frame img{height:auto}
+.hero-frame .slot{min-height:380px}
+.chapters{display:grid;gap:34px}
+.chapter{position:relative;padding:34px 36px;border-radius:28px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 16px 40px rgba(160,130,185,.14),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.chapter .num{font-family:Quicksand,sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;color:#C77FA6}
+.chapter .head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.chapter h2{margin:0;font-size:27px;font-weight:700;line-height:1.25}
+.chapter .sub2{margin:0 0 14px;font-size:12.5px;letter-spacing:.1em;color:var(--dim)}
+.chapter .body{margin:0;font-size:17px;line-height:1.8;text-wrap:pretty}
+.chapter ul{margin:16px 0 0;padding-left:20px;display:grid;gap:8px}
+.chapter li{font-size:16px;line-height:1.7}
+.media{margin-top:22px;border-radius:20px;overflow:hidden;border:1px solid var(--edge)}
+.media.plain{border:0;border-radius:35px}
+.media img{width:100%;height:auto;display:block}
+.media video{width:100%;display:block;background:#000}
+.media .slot{min-height:260px}
+.media.half{border:0;overflow:visible}
+.media.half video{width:50%;height:auto;border-radius:40px;margin:0 auto}
+.modal-foot{margin-top:52px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+/* prize */
+.prize{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:14px;padding:18px 26px;border-radius:24px;background:var(--glass);border:1px solid var(--edge);box-shadow:0 20px 50px rgba(160,130,185,.28);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:om-pop .5s cubic-bezier(.34,1.56,.64,1) both}
+.prize[hidden]{display:none}
+.prize .orb{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#B9DCEF 70%);box-shadow:0 5px 14px rgba(160,130,185,.3),inset 0 -3px 7px rgba(255,255,255,.55)}
+.prize p{margin:0}
+.prize .t{font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:16px;font-weight:700;margin-bottom:3px}
+.prize .s{font-size:13.5px;color:var(--dim)}
+.prize button{cursor:pointer;border:0;background:transparent;color:var(--dim);font-size:16px}
+
+/* lightbox for photography */
+.lightbox{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:32px;background:rgba(28,20,38,.82);backdrop-filter:blur(8px);cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+
+/* ============================ responsive ============================ */
+@media (max-width:900px){
+  .home-grid,.about-grid{grid-template-columns:minmax(0,1fr)}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .masonry{column-count:2}
+  .room>section{padding:118px 18px 80px}
+  .pad,.res-block{padding:24px 22px}
+  .chapter{padding:26px 22px}
+  .contact-card{padding:36px 22px 32px}
+  .modal-inner{padding:84px 18px 100px}
+}
+@media (max-width:600px){
+  .masonry{column-count:1}
+  .row{grid-template-columns:minmax(0,1fr);gap:6px}
+  .contact-grid{grid-template-columns:minmax(0,1fr)}
+  .topnav{gap:0;padding:6px}
+  .navbtn{font-size:12px;padding:7px 8px}
+  .media.half video{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
 
-<main class="stage" id="stage">
-  <div class="slot" id="slot">
-    <div class="scaler" id="scaler">
-      <div class="phone" id="phone">
+<div class="page">
+  <div class="bg bg-day"></div>
+  <div class="bg bg-night"></div>
+  <div id="blobs"></div>
+  <div id="decor"></div>
 
-        <canvas class="layer" id="layerA" width="698" height="517" aria-hidden="true"></canvas>
+  <nav class="topnav">
+    <button type="button" class="navbtn" data-room="home"><span class="en-i">Home</span><span class="cn-i">首页</span></button>
+    <button type="button" class="navbtn" data-room="about"><span class="en-i">About</span><span class="cn-i">关于我</span></button>
+    <button type="button" class="navbtn" data-room="projects"><span class="en-i">Projects</span><span class="cn-i">项目</span></button>
+    <button type="button" class="navbtn" data-room="photo"><span class="en-i">Photography</span><span class="cn-i">摄影</span></button>
+    <button type="button" class="navbtn" data-room="resume"><span class="en-i">Resume</span><span class="cn-i">简历</span></button>
+    <button type="button" class="navbtn" data-room="contact"><span class="en-i">Contact</span><span class="cn-i">联系</span></button>
+    <span class="navsep"></span>
+    <button type="button" class="toggle toggle-lang" id="langBtn" title="Language / 语言">中文</button>
+    <span class="bubmeter" title="Bubbles / 泡泡"><i></i><i></i><i></i><i></i><i></i></span>
+    <button type="button" class="toggle toggle-night" id="nightBtn" title="Day / Night">☀</button>
+  </nav>
 
-        <div class="chrome" id="chrome">
-          <div class="back"><img src="assets/ic-chevron-left.svg" alt="Back" /></div>
+  <div id="stage">
 
-          <div class="search">
-            <div class="ico"><img src="assets/ic-search.svg" alt="" /></div>
-            <span>Search......</span>
+    <!-- ==================== HOME ==================== -->
+    <div class="room center" id="room-home">
+      <section>
+        <div class="wrap home-grid">
+          <div>
+            <div class="en-d">
+              <p class="eyebrow">Welcome to my little world</p>
+              <h1 class="hero-h1">Hi, I'm <span class="nb"><span class="shine">Brittany</span><svg class="heart" aria-hidden="true" viewBox="0 0 100 92"><path d="M50 89 C50 89 4 60 4 31 C4 14 17 3 31 3 C40 3 47 8 50 15 C53 8 60 3 69 3 C83 3 96 14 96 31 C96 60 50 89 50 89 Z" fill="#EE8FB2"></path></svg></span></h1>
+              <p class="lede">Human-centered designer with an engineer's brain — I turn research into products with a bit of warmth and a lot of curiosity.</p>
+            </div>
+            <div class="cn-d">
+              <p class="eyebrow eyebrow-cn">欢迎来到我的小世界</p>
+              <h1 class="hero-h1 alt">你好，我是<br><span class="nb"><span class="shine">周莺洋</span><svg class="heart" aria-hidden="true" viewBox="0 0 100 92" style="width:.52em;height:.48em;margin-left:.2em"><path d="M50 89 C50 89 4 60 4 31 C4 14 17 3 31 3 C40 3 47 8 50 15 C53 8 60 3 69 3 C83 3 96 14 96 31 C96 60 50 89 50 89 Z" fill="#EE8FB2"></path></svg></span></h1>
+              <p class="lede alt">拥有工程师头脑的以人为本设计师——我把研究转化为产品，带着一点温度，和很多好奇心。</p>
+            </div>
+            <div class="btnrow">
+              <button type="button" class="btn btn-primary" data-room="projects"><span class="en-i">Explore the projects →</span><span class="cn-i">探索我的项目 →</span></button>
+              <button type="button" class="btn btn-ghost" data-room="about"><span class="en-i">A bit about me</span><span class="cn-i">关于我</span></button>
+            </div>
+            <div class="facts">
+              <span>SMU MADI '26</span>
+              <span><span class="en-i">UX · SERVICE · RESEARCH</span><span class="cn-i">用户体验 · 服务设计 · 设计研究</span></span>
+              <span><span class="en-i">DALLAS, TX</span><span class="cn-i">美国 · 达拉斯</span></span>
+            </div>
+            <p class="bubnote">
+              <span class="dot"></span>
+              <span class="en-i">Five bubbles are hiding around this site. Pop them all and I'll say thank you.</span><span class="cn-i">网站里藏了五个泡泡，全部戳破，我会跟你说一句谢谢。</span>
+            </p>
           </div>
-
-          <div class="bell"><img src="assets/ic-bell.svg" alt="Notifications" /></div>
-          <div class="trips"><img src="assets/ic-clipboard.svg" alt="Trips" /></div>
-
-          <div class="party">
-            <div class="face"></div>
-            <div class="face"></div>
-            <div class="face"></div>
-            <div class="more">+1</div>
-          </div>
-
-          <div class="weather">
-            <div class="ico"><img src="assets/ic-moon.svg" alt="" /></div>
-            <span>27˚</span>
+          <div style="position:relative">
+            <div class="portrait-card">
+              <div data-slot="home-portrait" data-hint="Drop your portrait 放一张你的照片" style="height:340px;border-radius:22px;overflow:hidden"></div>
+              <p class="portrait-cap"><span class="en-i">DESIGNER · RESEARCHER · PHOTOGRAPHER</span><span class="cn-i">设计师 · 研究者 · 摄影师</span></p>
+            </div>
+            <button type="button" class="star" data-star="s1" aria-label="hidden bubble" title="✨"
+              style="position:absolute;top:-26px;right:4px;width:26px;height:26px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#FFD36B 70%);animation:om-bob 4.8s ease-in-out infinite"></button>
           </div>
         </div>
+      </section>
+    </div>
 
-        <div class="sheet" id="sheet">
-          <div class="panel"></div>
-          <p class="country">🇨🇭 Switzerland</p>
-          <h1 class="city">Bern</h1>
-          <div class="save"><img src="assets/ic-star.svg" alt="Save" /></div>
-
-          <div class="filters">
-            <div class="chip chip--plain">
-              <span>Recommended travel plans</span>
-              <div class="ico"><img class="ic-down" src="assets/ic-chevron-down.svg" alt="" /></div>
-            </div>
-            <div class="chip chip--fill">
-              <span>10/17/2025</span>
-              <div class="ico"><img class="ic-cal" src="assets/ic-calendar.svg" alt="" /></div>
-            </div>
-            <div class="chip chip--fill">
-              <span>1-2</span>
-              <div class="ico"><img class="ic-usr" src="assets/ic-users.svg" alt="" /></div>
-            </div>
+    <!-- ==================== ABOUT ==================== -->
+    <div class="room" id="room-about">
+      <section>
+        <div class="wrap">
+          <div class="en-d">
+            <h2 class="h-sec" style="line-height:1.15;max-width:20ch;margin-bottom:10px">Designing experiences that are thoughtful, playful, and full of wonder.</h2>
+            <p class="sub">Yingyang (Brittany) Zhou · Designer · Researcher · Photographer</p>
           </div>
+          <div class="cn-d">
+            <h2 class="h-sec alt" style="line-height:1.3;max-width:22ch;margin-bottom:10px">用设计，把科技、情感与想象力连接在一起。</h2>
+            <p class="sub">周莺洋 Brittany · 设计师 · 设计研究者 · 摄影师</p>
+          </div>
+          <div class="about-grid">
+            <div class="glass" style="position:relative;padding:14px;border-radius:30px">
+              <div data-slot="about-portrait" data-hint="Studio / working photo" style="height:300px;border-radius:20px;overflow:hidden"></div>
+              <div data-slot="about-sketch" data-hint="Sketchbook or workshop photo" style="height:170px;margin-top:12px;border-radius:20px;overflow:hidden"></div>
+            </div>
+            <div class="about-col">
+              <div class="glass pad">
+                <div class="en-d">
+                  <p style="margin:0 0 16px;font-size:17px;line-height:1.7">Hello, I'm Yingyang Zhou — Brittany. I'm a graduate student in the Design and Innovation program at Southern Methodist University (SMU). I'm an interdisciplinary designer, and also a design researcher and campus photographer.</p>
+                  <p style="margin:0 0 16px;font-size:17px;line-height:1.7">My design journey began in automation engineering. That background gave me logical thinking, systems analysis and the habit of working through complex problems; design taught me to start from people, and to pay attention to emotion, experience and social value. Now I want to bring design, technology and research together, and through human-centered design create products and services that are genuinely meaningful and warm.</p>
+                  <p style="margin:0 0 16px;font-size:17px;line-height:1.7">I believe every good design should begin with understanding the user. So in each project I use interviews, field observation, surveys, usability testing, journey maps and competitive analysis to understand real needs, then turn those insights into valuable design through continued thinking, prototyping and repeated iteration. I enjoy exploring the reasons behind a problem, and I enjoy turning something complicated, step by step, into an experience that feels simple, natural and full of feeling.</p>
+                  <p style="margin:0 0 16px;font-size:17px;line-height:1.7">My past projects include improving the campus lactation room experience, a personalized travel app, an interactive experience for the Dallas Arboretum, product design, service design, and several digital and physical interaction projects. I keep exploring the connections between digital products, physical products, public space and people — I want design to live in real life, not only inside a screen.</p>
+                  <p style="margin:0;font-size:17px;line-height:1.7">Beyond design, I love photography. It taught me to notice the details of everyday life, and made me more attentive to the easily overlooked moments between people and their surroundings. In design as in photography, I want my work to tell a story, record real feeling, and create experiences worth remembering.</p>
+                </div>
+                <div class="cn-d">
+                  <p style="margin:0 0 16px;font-size:16.5px;line-height:1.95">你好，我是周莺洋（Brittany），目前就读于美国南卫理公会大学（Southern Methodist University, SMU）设计与创新（Design and Innovation）硕士项目。我是一名跨学科设计师，同时也是一名设计研究者和校园摄影师。</p>
+                  <p style="margin:0 0 16px;font-size:16.5px;line-height:1.95">我的设计旅程始于自动化工程专业。工程背景培养了我的逻辑思维、系统分析能力和解决复杂问题的习惯，而设计则让我学会从人的角度出发，关注情感、体验与社会价值。如今，我希望将设计、科技与研究结合起来，通过以人为本的设计（Human-Centered Design）创造真正有意义、有温度的产品和服务。</p>
+                  <p style="margin:0 0 16px;font-size:16.5px;line-height:1.95">我相信，每一个好的设计都应该从理解用户开始。因此，在每一个项目中，我都会通过用户访谈、实地观察、问卷调查、可用性测试、用户旅程地图、竞品分析等研究方法，深入了解真实需求，再通过不断的思考、原型设计和反复迭代，将研究洞察转化为具有价值的设计方案。我享受探索问题背后的原因，也享受将复杂的问题一步步变成简单、自然且富有情感的体验。</p>
+                  <p style="margin:0 0 16px;font-size:16.5px;line-height:1.95">在过去的项目中，我参与设计了校园母乳喂养室体验优化、个性化旅行应用、达拉斯植物园互动体验、产品设计、服务设计以及多个数字与实体交互项目。我不断尝试探索数字产品、实体产品、公共空间与人与人之间的联系，希望设计不仅停留在屏幕之中，也能够真正融入现实生活。</p>
+                  <p style="margin:0;font-size:16.5px;line-height:1.95">除了设计，我还热爱摄影。摄影让我学会观察生活中的细节，也让我更加关注人与环境之间那些容易被忽略的瞬间。无论是设计还是摄影，我都希望通过自己的作品讲述一个故事，记录真实的情感，并创造值得被记住的体验。</p>
+                </div>
+              </div>
 
-          <div class="cards">
-            <article class="card">
-              <div class="bg"></div>
-              <div class="shot" style="background-image: url(assets/card-1.png);"></div>
-              <div class="body">
-                <div class="label">Old town</div>
-                <p class="desc">Discover Bern’s old town and charming streets.</p>
+              <div class="glass pad">
+                <p class="en-d" style="margin:0 0 20px;font-size:16.5px;line-height:1.7">If I had to describe myself in a few words, I'd want them to be these:</p>
+                <p class="cn-d" style="margin:0 0 20px;font-size:16px;line-height:1.95">如果一定要用几个关键词来形容自己，我希望它们是：</p>
+                <div class="traits">
+                  <div class="trait" style="background:linear-gradient(140deg,rgba(255,226,240,.6),rgba(255,248,224,.45))">
+                    <h4><span class="en-i">Curious</span><span class="cn-i">好奇 Curious</span></h4>
+                    <p class="en-d">Always curious about the world; I like to keep learning and keep trying new fields.</p>
+                    <p class="cn-d">始终保持对世界的好奇心，喜欢不断学习、不断尝试新的领域。</p>
+                  </div>
+                  <div class="trait" style="background:linear-gradient(140deg,rgba(226,246,236,.6),rgba(226,240,255,.45))">
+                    <h4><span class="en-i">Empathetic</span><span class="cn-i">同理 Empathetic</span></h4>
+                    <p class="en-d">I believe real design comes from understanding people and respecting different voices.</p>
+                    <p class="cn-d">相信真正的设计来源于理解人与尊重不同的声音。</p>
+                  </div>
+                  <div class="trait" style="background:linear-gradient(140deg,rgba(240,233,255,.6),rgba(255,232,244,.45))">
+                    <h4><span class="en-i">Creative</span><span class="cn-i">创造 Creative</span></h4>
+                    <p class="en-d">I like turning far-fetched ideas into experiences you can actually feel.</p>
+                    <p class="cn-d">喜欢把天马行空的想法转化为真实可感的体验。</p>
+                  </div>
+                  <div class="trait" style="background:linear-gradient(140deg,rgba(224,244,255,.6),rgba(255,246,216,.45))">
+                    <h4><span class="en-i">Explorative</span><span class="cn-i">探索 Explorative</span></h4>
+                    <p class="en-d">I keep crossing disciplines, looking for new possibilities between design, technology, art and research.</p>
+                    <p class="cn-d">不断跨越不同学科，在设计、科技、艺术与研究之间寻找新的可能。</p>
+                  </div>
+                </div>
               </div>
-            </article>
-            <article class="card">
-              <div class="bg"></div>
-              <div class="shot" style="background-image: url(assets/card-2.png);"></div>
-              <div class="body">
-                <div class="label">Bear park</div>
-                <p class="desc">Visit the Bear Park and enjoy river views.</p>
+
+              <div class="two">
+                <div style="padding:26px 28px;border-radius:26px;background:linear-gradient(140deg,rgba(255,226,240,.66),rgba(255,248,224,.5));border:1px solid var(--edge);box-shadow:0 14px 34px rgba(190,150,200,.16);backdrop-filter:blur(14px)">
+                  <h3 style="margin:0 0 14px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--dim)"><span class="en-i">RESEARCH METHODS</span><span class="cn-i">研究方法</span></h3>
+                  <div class="en-f chiplist">
+                    <span>User interviews</span><span>Personas</span><span>Journey maps</span><span>Affinity mapping</span><span>Storyboards</span><span>Usability testing</span><span>Service blueprints</span>
+                  </div>
+                  <div class="cn-f chiplist">
+                    <span>用户访谈</span><span>用户画像</span><span>用户旅程地图</span><span>Affinity Mapping</span><span>故事板</span><span>可用性测试</span><span>服务蓝图</span>
+                  </div>
+                </div>
+                <div style="padding:26px 28px;border-radius:26px;background:linear-gradient(140deg,rgba(224,244,255,.66),rgba(238,232,255,.5));border:1px solid var(--edge);box-shadow:0 14px 34px rgba(150,170,210,.16);backdrop-filter:blur(14px)">
+                  <h3 style="margin:0 0 14px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--dim)"><span class="en-i">TOOLS</span><span class="cn-i">工具</span></h3>
+                  <div class="chiplist" style="display:flex">
+                    <span>Figma</span><span>Photoshop</span><span>Illustrator</span><span>InDesign</span><span>Procreate</span><span>Fusion 360</span><span>Processing</span>
+                    <span><span class="en-i">AI-assisted design</span><span class="cn-i">AI 辅助设计</span></span>
+                  </div>
+                </div>
               </div>
-            </article>
-            <article class="card">
-              <div class="bg"></div>
-              <div class="shot" style="background-image: url(assets/landscape.png);"></div>
-              <div class="body">
-                <div class="label">Chocolate</div>
-                <p class="desc">Taste Swiss cheese and chocolate delights.</p>
+
+              <div class="glass pad" style="position:relative">
+                <div class="en-d">
+                  <h3 style="margin:0 0 14px;font-size:22px;font-weight:700">Where I'm heading</h3>
+                  <p style="margin:0 0 12px;font-size:16.5px;line-height:1.7">I like trying new technology, and I enjoy exploring emerging fields such as artificial intelligence, interaction design, mixed reality and creative coding. I believe the design of the future needs to do more than create beauty: it needs to connect people and technology, and make technology feel more natural, more inclusive, and closer to each person's life.</p>
+                  <p style="margin:0 0 12px;font-size:16.5px;line-height:1.7">My portfolio doesn't only show final outcomes; it records the thinking, research and growth behind every project. Through this work I hope you see not just the design itself, but how I observe the world, ask questions, explore possibilities, and turn ideas into reality step by step.</p>
+                  <p style="margin:0;font-size:15px;line-height:1.7;color:var(--dim)">Welcome to my little world. I hope every project, every photograph and every exploration here brings you a little inspiration — and I look forward to creating more interesting, meaningful stories together.</p>
+                </div>
+                <div class="cn-d">
+                  <h3 style="margin:0 0 14px;font-size:22px;font-weight:700">未来方向</h3>
+                  <p style="margin:0 0 12px;font-size:16px;line-height:1.95">我喜欢尝试新的技术，也乐于探索人工智能、交互设计、混合现实、创意编程等新兴领域。我相信，未来的设计不仅需要创造美，更需要连接人与科技，让技术变得更加自然、更加包容，也更加贴近每一个人的生活。</p>
+                  <p style="margin:0 0 12px;font-size:16px;line-height:1.95">我的作品集不仅展示最终成果，更记录每一个项目背后的思考、研究与成长。我希望通过这些作品，让你看到的不只是设计本身，而是我如何观察世界、提出问题、探索可能，并一步步将想法变成现实。</p>
+                  <p style="margin:0;font-size:14.5px;line-height:1.9;color:var(--dim)">欢迎来到我的小世界，希望这里的每一个项目、每一张照片、每一次探索，都能带给你一点灵感，也期待未来能与你一起创造更多有趣而有意义的故事。</p>
+                </div>
+                <button type="button" class="star" data-star="s2" aria-label="hidden bubble"
+                  style="position:absolute;bottom:14px;right:16px;width:20px;height:20px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#A8DCC8 70%);animation:om-bob 5.6s ease-in-out infinite"></button>
               </div>
-            </article>
+            </div>
           </div>
         </div>
+      </section>
+    </div>
 
-        <canvas class="layer" id="layerB" width="698" height="517" aria-hidden="true"></canvas>
+    <!-- ==================== PROJECTS ==================== -->
+    <div class="room" id="room-projects">
+      <section>
+        <div class="wrap wrap-wide">
+          <div class="en-d">
+            <h2 class="h-sec">Pick a door, open a story</h2>
+            <p class="sub">Projects · every one is a full research-and-design journey</p>
+          </div>
+          <div class="cn-d">
+            <h2 class="h-sec alt">选一扇门，打开一个故事</h2>
+            <p class="sub">项目 · 每一个都是完整的研究与设计旅程</p>
+          </div>
+          <div class="proj-grid" id="projGrid"></div>
 
-        <div class="tabbar-bg"></div>
-        <nav class="tabbar">
-          <a href="#"><img src="assets/nav-home.svg" alt="Home" /></a>
-          <a href="#"><img src="assets/nav-calendar.svg" alt="Calendar" /></a>
-          <a href="#"><img src="assets/nav-plus.svg" alt="Add" /></a>
-          <a href="#"><img src="assets/nav-send.svg" alt="Explore" /></a>
-          <a href="https://github.com/Brittany02"><img src="assets/nav-github.svg" alt="Profile" /></a>
-        </nav>
+          <div class="rule" style="margin:52px 0 8px">
+            <h3><span class="en-i">POSTERS</span><span class="cn-i">海报设计</span></h3>
+            <span></span>
+          </div>
+          <p class="en-d" style="margin:0 0 22px;max-width:42em;font-size:15.5px;line-height:1.7;color:var(--dim)">Posters made alongside the projects — for events, campaigns and course work.</p>
+          <p class="cn-d" style="margin:0 0 22px;max-width:32em;font-size:15px;line-height:1.9;color:var(--dim)">与项目并行完成的海报——用于活动、传播与课程作业。</p>
+          <div class="poster-grid">
+            <div class="poster"><img src="assets/posters/poster5.jpg" alt="Artistry Hub — Online Creative Learning poster" loading="lazy"></div>
+            <div class="poster"><div data-slot="poster-2" data-hint="Poster 2 · 把海报拖进来" style="aspect-ratio:2/3;border-radius:15px;overflow:hidden"></div></div>
+            <div class="poster"><div data-slot="poster-3" data-hint="Poster 3 · 把海报拖进来" style="aspect-ratio:2/3;border-radius:15px;overflow:hidden"></div></div>
+            <div class="poster"><div data-slot="poster-4" data-hint="Poster 4 · 把海报拖进来" style="aspect-ratio:2/3;border-radius:15px;overflow:hidden"></div></div>
+            <div class="poster"><div data-slot="poster-5" data-hint="Poster 5 · 把海报拖进来" style="aspect-ratio:2/3;border-radius:15px;overflow:hidden"></div></div>
+          </div>
 
-      </div>
+          <div class="drawer">
+            <h3 style="margin:0 0 10px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--dim)"><span class="en-i">ALSO IN THE DRAWER</span><span class="cn-i">抽屉里的其他项目</span></h3>
+            <p class="en-d" style="margin:0;font-size:15.5px;line-height:1.75;text-wrap:pretty">Mobile app design · product design · children's learning experiences · interactive installations · service design · brand identity — I like the seam where digital products, physical objects and spaces meet.</p>
+            <p class="cn-d" style="margin:0;font-size:15px;line-height:1.9;text-wrap:pretty">移动应用设计 · 产品设计 · 儿童学习体验 · 互动装置 · 服务设计 · 品牌设计——我喜欢数字产品、实体物件与空间相遇的那道接缝。</p>
+            <button type="button" class="star" data-star="s3" aria-label="hidden bubble"
+              style="position:absolute;top:-12px;left:22px;width:22px;height:22px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#C3B4F0 70%);animation:om-bob 5.2s ease-in-out infinite"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PHOTOGRAPHY ==================== -->
+    <div class="room" id="room-photo">
+      <section>
+        <div class="wrap wrap-wide">
+          <div class="en-d">
+            <h2 class="h-sec">Looking closely, on purpose</h2>
+            <p class="sub" style="margin-bottom:12px">Photography · SMU Campus Photographer</p>
+            <p style="margin:0 0 40px;max-width:44em;font-size:16.5px;line-height:1.7;text-wrap:pretty">Photography is my other research method. It trains me to notice the small relationships between people and the spaces they move through — and that keeps showing up in how I design.</p>
+          </div>
+          <div class="cn-d">
+            <h2 class="h-sec alt">认真地、慢慢地看</h2>
+            <p class="sub" style="margin-bottom:12px">摄影作品 · SMU 校园摄影师</p>
+            <p style="margin:0 0 40px;max-width:34em;font-size:16px;line-height:1.95;text-wrap:pretty">摄影是我的另一种研究方法。它训练我注意人与他们经过的空间之间那些细小的关系——而这一点，一直出现在我的设计方式里。</p>
+          </div>
+
+          <div class="rule"><h3><span class="en-i">PORTRAIT &amp; CONCEPT</span><span class="cn-i">人物与概念</span></h3><span></span></div>
+          <div class="masonry" id="gridPortrait"></div>
+
+          <div style="height:34px"></div>
+          <div class="rule"><h3><span class="en-i">CAMPUS &amp; EVENTS</span><span class="cn-i">校园与活动</span></h3><span></span></div>
+          <div class="masonry" id="gridCampus"></div>
+
+          <button type="button" class="star" data-star="s4" aria-label="hidden bubble"
+            style="margin-top:26px;width:18px;height:18px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#F5B7CE 70%);animation:om-bob 6s ease-in-out infinite"></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== RESUME ==================== -->
+    <div class="room" id="room-resume">
+      <section>
+        <div class="wrap wrap-narrow">
+          <div class="res-head">
+            <div>
+              <div class="en-d">
+                <h2 class="h-sec">The short version</h2>
+                <p class="sub" style="margin:0">Resume · Yingyang (Brittany) Zhou · yingyangz@smu.edu · +1 512 269 9777</p>
+              </div>
+              <div class="cn-d">
+                <h2 class="h-sec alt">简短版本</h2>
+                <p class="sub" style="margin:0">简历 · 周莺洋 Yingyang (Brittany) Zhou · yingyangz@smu.edu · +1 512 269 9777</p>
+              </div>
+            </div>
+            <a class="btn btn-primary" href="assets/resume/Yingyang-Zhou-Resume.pdf" download="Yingyang Zhou — Resume.pdf" target="_blank" rel="noopener" style="white-space:nowrap;font-size:14.5px;padding:13px 24px"><span class="en-i">Download PDF ↓</span><span class="cn-i">下载 PDF ↓</span></a>
+          </div>
+
+          <div style="display:grid;gap:18px">
+            <div class="glass res-block">
+              <h3><span class="en-i">EDUCATION</span><span class="cn-i">教育背景</span></h3>
+              <div style="display:grid;gap:22px">
+                <div class="row">
+                  <span class="when" style="color:#C77FA6">Feb 2025 — May 2027</span>
+                  <div>
+                    <h4 class="en-d">M.A. Design and Innovation</h4>
+                    <h4 class="cn-d">设计与创新 硕士</h4>
+                    <p class="desc en-d">Southern Methodist University · Dallas, TX · GPA 3.74 / 4.00</p>
+                    <p class="desc cn-d">南卫理公会大学（SMU）· 美国德州达拉斯 · GPA 3.74 / 4.00</p>
+                  </div>
+                </div>
+                <div class="row">
+                  <span class="when" style="color:#7B8FD6">Sep 2023 — Jun 2024</span>
+                  <div>
+                    <h4 class="en-d">B.Eng. Electrical Engineering &amp; Information Technology</h4>
+                    <h4 class="cn-d">电气工程与信息技术 学士</h4>
+                    <p class="desc en-d">FOM University of Applied Sciences for Economics and Management · Germany · gut (1,8), equivalent to 3.3 / 4.0</p>
+                    <p class="desc cn-d">FOM 经济与管理应用科学大学 · 德国 · gut（1,8），约合 3.3 / 4.0</p>
+                  </div>
+                </div>
+                <div class="row">
+                  <span class="when" style="color:#57A98A">Sep 2020 — Jun 2023</span>
+                  <div>
+                    <h4 class="en-d">B.Eng. Automation</h4>
+                    <h4 class="cn-d">自动化 学士</h4>
+                    <p class="desc en-d" style="margin-bottom:6px">Shenyang University · Shenyang, China · GPA 3.55 / 5.00</p>
+                    <p class="desc cn-d" style="margin-bottom:6px">沈阳大学 · 中国沈阳 · GPA 3.55 / 5.00</p>
+                    <p class="desc en-d" style="font-size:14.5px">Academic Scholarship (three times) · Second Prize, English Speech Contest · Second Prize, “Xuechuang Cup” (university level)</p>
+                    <p class="desc cn-d" style="font-size:14.5px">三次获学业奖学金 · 英语演讲比赛二等奖 · “学创杯”校级二等奖</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass res-block">
+              <h3><span class="en-i">SELECTED PROJECTS</span><span class="cn-i">项目经历</span></h3>
+              <div style="display:grid;gap:24px" id="resProjects"></div>
+            </div>
+
+            <div class="glass res-block">
+              <h3><span class="en-i">EXPERIENCE &amp; ACTIVITIES</span><span class="cn-i">经历与课外活动</span></h3>
+              <div style="display:grid;gap:18px" id="resExperience"></div>
+            </div>
+
+            <div class="two">
+              <div style="padding:28px 30px;border-radius:26px;background:linear-gradient(140deg,rgba(255,232,244,.6),rgba(240,233,255,.5));border:1px solid var(--edge);backdrop-filter:blur(14px)">
+                <h3 style="margin:0 0 14px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--dim)"><span class="en-i">SKILLS</span><span class="cn-i">技能</span></h3>
+                <p class="en-d" style="margin:0 0 10px;font-size:15.5px;line-height:1.9">Figma · Fusion 360 · Photoshop · Illustrator · Premiere Pro · Lightroom · CapCut · Procreate · Processing</p>
+                <p class="cn-d" style="margin:0 0 10px;font-size:15px;line-height:2">Figma · Fusion 360 · Photoshop · Illustrator · Premiere Pro · Lightroom · 剪映 · Procreate · Processing</p>
+                <p class="en-d" style="margin:0;font-size:14.5px;line-height:1.8;color:var(--dim)">Certifications: Lifeguard Certification · CPR / AED Certified</p>
+                <p class="cn-d" style="margin:0;font-size:14.5px;line-height:1.9;color:var(--dim)">证书：救生员认证 · CPR / AED 认证</p>
+              </div>
+              <div style="padding:28px 30px;border-radius:26px;background:linear-gradient(140deg,rgba(226,246,236,.6),rgba(226,240,255,.5));border:1px solid var(--edge);backdrop-filter:blur(14px)">
+                <h3 style="margin:0 0 14px;font-family:Quicksand,'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--dim)"><span class="en-i">LANGUAGES</span><span class="cn-i">语言</span></h3>
+                <p class="en-d" style="margin:0;font-size:15.5px;line-height:1.9">Chinese — native<br>English — proficient<br>German — beginner</p>
+                <p class="cn-d" style="margin:0;font-size:15px;line-height:2">中文 — 母语<br>英语 — 熟练<br>德语 — 入门</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== CONTACT ==================== -->
+    <div class="room center" id="room-contact">
+      <section>
+        <div class="contact-card">
+          <div class="en-d">
+            <h2 class="h-sec alt" style="font-size:clamp(32px,4.6vw,50px);margin-bottom:10px">Say hello 👋</h2>
+            <p style="margin:0 0 32px;font-size:17px;line-height:1.7">I'd love to talk about research, PhD programs, collaborations — or your favourite place in Dallas.</p>
+          </div>
+          <div class="cn-d">
+            <h2 class="h-sec alt" style="font-size:clamp(30px,4.2vw,46px);margin-bottom:10px">打个招呼 👋</h2>
+            <p style="margin:0 0 32px;font-size:16.5px;line-height:1.9">我很想聊聊研究、博士项目、合作——或者你在达拉斯最喜欢的地方。</p>
+          </div>
+          <div class="contact-grid">
+            <div>
+              <p class="lbl"><span class="en-i">Email</span><span class="cn-i">邮箱</span></p>
+              <p class="val"><a href="mailto:yingyangz@smu.edu" style="color:inherit">yingyangz@smu.edu</a></p>
+            </div>
+            <div>
+              <p class="lbl"><span class="en-i">Gmail</span><span class="cn-i">邮箱</span></p>
+              <p class="val"><a href="mailto:yingyangzhou3@gmail.com" style="color:inherit">yingyangzhou3@gmail.com</a></p>
+            </div>
+            <div>
+              <p class="lbl"><span class="en-i">Phone</span><span class="cn-i">电话</span></p>
+              <p class="val">512-269-9777</p>
+            </div>
+            <div>
+              <p class="lbl"><span class="en-i">Location</span><span class="cn-i">位置</span></p>
+              <p class="val"><span class="en-i">Dallas</span><span class="cn-i">达拉斯</span></p>
+            </div>
+            <a class="contact-link" href="https://www.linkedin.com/in/yingyang-zhou-05b74335a" target="_blank" rel="noopener">
+              <p class="val" style="font-family:Quicksand,sans-serif">LinkedIn</p>
+            </a>
+          </div>
+          <button type="button" class="star" data-star="s5" aria-label="hidden bubble"
+            style="position:absolute;bottom:18px;left:24px;width:20px;height:20px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),#FFC98A 70%);animation:om-bob 4.6s ease-in-out infinite"></button>
+        </div>
+      </section>
     </div>
   </div>
 
-  <p class="hint" id="hint">Move your cursor — or tilt your device — to shift the depth.</p>
-</main>
+  <div class="modal" id="modal" hidden>
+    <button type="button" class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
 
-<script>
-(() => {
-  'use strict';
+  <div class="prize" id="prize" hidden>
+    <span class="orb"></span>
+    <div class="en-d">
+      <p class="t">All five bubbles popped</p>
+      <p class="s">Thank you for looking slowly — that is exactly what I hoped for.</p>
+    </div>
+    <div class="cn-d">
+      <p class="t">五个泡泡，全部戳破了</p>
+      <p class="s">谢谢你慢慢地看完——这正是我期待的。</p>
+    </div>
+    <button type="button" id="prizeClose" aria-label="Dismiss">✕</button>
+  </div>
 
-  /* Tunables — same knobs the design file exposed. */
-  const CFG = {
-    depthStrength: 1,     // 0 – 2, overall parallax amount
-    popOut: true,         // foreground foliage spilling over the sheet
-    popCutoff: 0.38,      // 0.2 – 0.8, how much foliage is treated as foreground
-    autoSway: true,       // idle drift when the pointer is still
-    showDepth: false      // debug: render the depth map instead of the photo
-  };
+  <div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt=""></div>
+</div>
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) CFG.autoSway = false;
-
-  const VS = `attribute vec2 p; varying vec2 vUv;
-void main(){ vUv = vec2(p.x*0.5+0.5, 0.5-p.y*0.5); gl_Position = vec4(p,0.0,1.0); }`;
-
-  const FS = `precision highp float;
-varying vec2 vUv;
-uniform sampler2D uImg, uDepth;
-uniform vec2 uShift, uRes;
-uniform float uMode, uSheetY, uDebug, uCut, uScale;
-void main(){
-  vec2 uv0 = (vUv - 0.5) * uScale + 0.5;
-  vec2 uv = uv0;
-  for(int i=0;i<5;i++){
-    float dd = texture2D(uDepth, uv).r;
-    uv = uv0 + uShift * (dd - 0.42);
-  }
-  vec4 s = texture2D(uDepth, uv);
-  vec3 c = texture2D(uImg, uv).rgb;
-  float a = 1.0;
-  if(uMode > 0.5){
-    float y = vUv.y * uRes.y;
-    float x = vUv.x * uRes.x - 29.0;
-    float ey = uSheetY;
-    if(x < 100.0){ float dx = 100.0 - x; ey = 493.0 - sqrt(max(0.0, 10000.0 - dx*dx)); }
-    else if(x > 275.0){ float dx = x - 275.0; ey = 493.0 - sqrt(max(0.0, 10000.0 - dx*dx)); }
-    float side = mix(0.42, 1.0, smoothstep(45.0, 135.0, abs(x - 187.0)));
-    float spill = smoothstep(ey - 2.0, ey + 7.0, y)
-                * (1.0 - smoothstep(ey + 28.0, ey + 94.0, y))
-                * (1.0 - smoothstep(uRes.y - 58.0, uRes.y - 6.0, y));
-    a = smoothstep(uCut - 0.09, uCut + 0.11, s.g * side) * spill;
-  }
-  if(uDebug > 0.5){ c = vec3(s.r, s.g, s.g); a = 1.0; }
-  gl_FragColor = vec4(c * a, a);
-}`;
-
-  const $ = (id) => document.getElementById(id);
-  const stage = $('stage'), slot = $('slot'), scaler = $('scaler');
-  const phone = $('phone'), sheet = $('sheet'), chrome = $('chrome');
-  const canvasA = $('layerA'), canvasB = $('layerB');
-
-  /* ---------- fit the 375×812 frame into whatever viewport we get ---------- */
-  const hint = $('hint');
-  function fit(){
-    // A hidden//detached tab can report a 0×0 viewport — keep the last good fit.
-    if(window.innerWidth < 1 || window.innerHeight < 1) return;
-    // 96 = the stage's vertical padding; the hint sits below the frame.
-    const hintH = hint.offsetParent ? hint.offsetHeight + 16 : 0;
-    const room = window.innerHeight - 96 - hintH;
-    const s = Math.min(1, (window.innerWidth - 48) / 375, room / 812);
-    const k = Math.max(0.4, s);
-    scaler.style.transform = 'scale(' + k + ')';
-    slot.style.width = (375 * k) + 'px';
-    slot.style.height = (812 * k) + 'px';
-  }
-  // Re-measure on the next frame too: on resize/orientation change the new
-  // viewport metrics aren't always readable yet during the event itself.
-  function refit(){ fit(); requestAnimationFrame(fit); }
-  refit();
-  window.addEventListener('resize', refit);
-  window.addEventListener('orientationchange', refit);
-  if(window.visualViewport) window.visualViewport.addEventListener('resize', refit);
-
-  /* ---------- depth map, derived from the photo itself ---------- */
-  const smooth = (e0, e1, v) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-
-  function blur(src, w, h, r){
-    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
-    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
-      let s = 0, n = 0;
-      for(let i = -r; i <= r; i++){ const xx = Math.min(w - 1, Math.max(0, x + i)); s += src[y * w + xx]; n++; }
-      tmp[y * w + x] = s / n;
-    }
-    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
-      let s = 0, n = 0;
-      for(let i = -r; i <= r; i++){ const yy = Math.min(h - 1, Math.max(0, y + i)); s += tmp[yy * w + x]; n++; }
-      out[y * w + x] = s / n;
-    }
-    return out;
-  }
-
-  function buildDepth(img){
-    const dw = 340, dh = Math.max(2, Math.round(340 * img.height / img.width));
-    const c = document.createElement('canvas');
-    c.width = dw; c.height = dh;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(img, 0, 0, dw, dh);
-    const px = x.getImageData(0, 0, dw, dh).data;
-    let d = new Float32Array(dw * dh);   // smooth depth, drives the parallax
-    let m = new Float32Array(dw * dh);   // sharp foreground-foliage mask
-    for(let y = 0; y < dh; y++){
-      const t = y / (dh - 1);
-      const yT = smooth(0.12, 1.0, t);
-      const yM = smooth(0.34, 0.72, t);
-      for(let xi = 0; xi < dw; xi++){
-        const i = (y * dw + xi) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        const veg = Math.min(1, Math.max(0, (g - b) / 48));
-        const dark = smooth(0.56, 0.24, lum);
-        d[y * dw + xi] = Math.min(1, Math.max(0, 0.08 + 0.46 * yT + 0.55 * veg * yT + 0.22 * (1 - lum) * yT));
-        m[y * dw + xi] = Math.min(1, Math.max(0, veg * dark * yM * 1.5 - 0.12));
-      }
-    }
-    d = blur(d, dw, dh, 5);
-    d = blur(d, dw, dh, 5);
-    m = blur(m, dw, dh, 1);
-    const out = x.createImageData(dw, dh);
-    for(let i = 0; i < dw * dh; i++){
-      out.data[i * 4] = Math.round(d[i] * 255);
-      out.data[i * 4 + 1] = Math.round(m[i] * 255);
-      out.data[i * 4 + 2] = 0;
-      out.data[i * 4 + 3] = 255;
-    }
-    x.putImageData(out, 0, 0);
-    return c;
-  }
-
-  /* ---------- WebGL layer ---------- */
-  function compile(gl, type, src){
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
-    return s;
-  }
-
-  function makeLayer(canvas, mode, img, depth){
-    if(!canvas) return null;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(698 * dpr);
-    canvas.height = Math.round(517 * dpr);
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-    if(!gl){
-      // No WebGL: show the flat photo behind the UI, drop the pop-out layer.
-      if(mode > 0.5) canvas.style.display = 'none';
-      else canvas.style.background = 'url(assets/landscape.png) center / cover no-repeat';
-      return null;
-    }
-    const prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog); gl.useProgram(prog);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const mk = (src) => {
-      const t = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-      return t;
-    };
-    gl.activeTexture(gl.TEXTURE0); mk(img);
-    gl.activeTexture(gl.TEXTURE1); mk(depth);
-    gl.uniform1i(gl.getUniformLocation(prog, 'uImg'), 0);
-    gl.uniform1i(gl.getUniformLocation(prog, 'uDepth'), 1);
-    gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), 698, 517);
-    gl.uniform1f(gl.getUniformLocation(prog, 'uMode'), mode);
-    gl.uniform1f(gl.getUniformLocation(prog, 'uSheetY'), 393);
-    gl.uniform1f(gl.getUniformLocation(prog, 'uScale'), mode > 0.5 ? 0.905 : 0.93);
-    const uShift = gl.getUniformLocation(prog, 'uShift');
-    const uDebug = gl.getUniformLocation(prog, 'uDebug');
-    const uCut = gl.getUniformLocation(prog, 'uCut');
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(0, 0, 0, 0);
-    return (sx, sy, dbg, cut) => {
-      gl.uniform2f(uShift, sx, sy);
-      gl.uniform1f(uDebug, dbg);
-      gl.uniform1f(uCut, cut);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-  }
-
-  /* ---------- input ---------- */
-  let px = 0, py = 0, cx = 0, cy = 0, act = 0;
-  let drawA = null, drawB = null, raf = 0;
-
-  function onMove(e){
-    const r = stage.getBoundingClientRect();
-    const t = e.touches ? e.touches[0] : e;
-    px = Math.max(-1, Math.min(1, (t.clientX - (r.left + r.width / 2)) / (r.width / 2)));
-    py = Math.max(-1, Math.min(1, (t.clientY - (r.top + r.height / 2)) / (r.height / 2)));
-    act = 1;
-  }
-  function onTilt(e){
-    if(e.gamma == null) return;
-    px = Math.max(-1, Math.min(1, e.gamma / 28));
-    py = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 28));
-    act = 1;
-  }
-  window.addEventListener('mousemove', onMove, { passive: true });
-  window.addEventListener('touchmove', onMove, { passive: true });
-  window.addEventListener('deviceorientation', onTilt, true);
-
-  /* ---------- frame loop ---------- */
-  function loop(ts){
-    raf = requestAnimationFrame(loop);
-    const t = ts / 1000;
-    const sway = CFG.autoSway ? Math.max(0, 1 - act) : 0;
-    act = Math.max(0, act - 0.0055);
-    const tx = px * (1 - sway) + Math.sin(t * 0.55) * 0.8 * sway;
-    const ty = py * (1 - sway) + Math.sin(t * 0.37 + 1.2) * 0.45 * sway;
-    cx += (tx - cx) * 0.07;
-    cy += (ty - cy) * 0.07;
-
-    const s = CFG.depthStrength;
-    const dbg = CFG.showDepth ? 1 : 0;
-    const cut = CFG.popCutoff;
-    const sx = -cx * 0.0135 * s, sy = -cy * 0.0075 * s;
-    if(drawA) drawA(sx, sy, dbg, cut);
-    if(drawB) drawB(sx * 1.55, sy * 1.55, 0, cut);
-
-    canvasB.style.opacity = (CFG.popOut && !dbg) ? 1 : 0;
-    sheet.style.transform  = 'translate3d(' + (cx * 5.5 * s).toFixed(2) + 'px,' + (cy * 3 * s).toFixed(2) + 'px,0)';
-    chrome.style.transform = 'translate3d(' + (cx * 8 * s).toFixed(2) + 'px,' + (cy * 4.5 * s).toFixed(2) + 'px,0)';
-    phone.style.transform  = 'rotateY(' + (cx * 4.5).toFixed(2) + 'deg) rotateX(' + (-cy * 3.2).toFixed(2) + 'deg)';
-  }
-
-  /* ---------- boot ---------- */
-  const img = new Image();
-  img.onload = () => {
-    const depth = buildDepth(img);
-    drawA = makeLayer(canvasA, 0, img, depth);
-    drawB = makeLayer(canvasB, 1, img, depth);
-    raf = requestAnimationFrame(loop);
-  };
-  img.onerror = () => { console.warn('hero image failed to load'); };
-  img.src = 'assets/landscape.png';
-
-  // Pause the loop while the tab is hidden.
-  document.addEventListener('visibilitychange', () => {
-    if(document.hidden){ cancelAnimationFrame(raf); raf = 0; }
-    else { refit(); if(!raf && drawA) raf = requestAnimationFrame(loop); }
-  });
-})();
-</script>
+<script src="projects.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
