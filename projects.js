@@ -326,8 +326,7 @@ const CHAPTER_MEDIA = {
   },
   travel: {
     2: [{ slot: "story-travel-03", hint: "Survey findings / persona boards" }],
-    3: [{ slot: "story-travel-04", hint: "Screen flow & information architecture" },
-        { img: "assets/work/travel-ia.jpg", alt: "Information architecture — five tabs", plain: true }],
+    3: [{ slot: "story-travel-04", hint: "Screen flow & information architecture" }],
     5: [{ slot: "story-travel-06", hint: "Iteration — before & after screens" }],
     6: [{ video: "assets/media/travel-demo.mp4", half: true }],
     7: [{ img: "assets/work/travel-screens.jpg", alt: "Luvora — final screens" }]
@@ -335,7 +334,6 @@ const CHAPTER_MEDIA = {
   arboretum: {
     2: [{ img: "assets/work/arb-research.png", alt: "Primary research — 34 visitor interviews", plain: true }],
     4: [{ img: "assets/work/arb-ideation.png", alt: "The three prototyped experiences", plain: true }],
-    6: [{ img: "assets/work/arb-route.jpg", alt: "Prototype route — Relaxing Garden Walk", plain: true }],
     7: [{ img: "assets/work/arb-final.jpg", alt: "Recommendation — Arboretum Connection Paths", plain: true }]
   },
   ideo: {
@@ -352,14 +350,13 @@ const CHAPTER_MEDIA = {
   dart: {
     2: [{ slot: "story-dart-03", hint: "Field photos — Mockingbird Station" }],
     4: [{ img: "assets/work/dart-ideation.png", alt: "Mobility hub concepts", plain: true }],
-    6: [{ img: "assets/work/dart-features.webp", alt: "Station customer features", plain: true }],
     7: [{ img: "assets/work/dart-final.png", alt: "Solar bench with rainwater reuse", plain: true }]
   }
 };
 
 /* Card covers in the Projects room, and the hero at the top of each story. */
 const COVERS = {
-  lactation: "assets/work/lactation-kit.png",
+  lactation: "assets/work/lactation-sketches.jpg",
   travel:    "assets/work/travel-poster.jpg",
   arboretum: "assets/work/arb-final.jpg",
   ideo:      "assets/work/ideo-market.png",
@@ -367,11 +364,11 @@ const COVERS = {
   dart:      "assets/work/dart-final.png"
 };
 const HEROES = {
-  lactation: "assets/work/lactation-title.webp",
+  lactation: "assets/work/lactation-kit.png",
   travel:    "assets/work/travel-poster.jpg",
-  arboretum: "assets/work/arb-overview.jpg",
-  ideo:      "assets/work/ideo-title.webp",
-  solostove: "assets/work/solo-title.webp",
+  arboretum: "assets/work/arb-research.png",
+  ideo:      "assets/work/ideo-strategy.png",
+  solostove: "assets/work/solo-hero.png",   // the HTML places this one explicitly
   dart:      "assets/work/dart-final.png"
 };
 
@@ -392,7 +389,7 @@ const SLOTS = {
   "poster-4":           "assets/posters/poster-flow-a.jpg",
   "poster-5":           "assets/posters/poster-flow-b.jpg",
   "story-lactation-03": "assets/work/lactation-facts.webp",
-  "story-lactation-05": "assets/work/lactation-sketches.jpg",
+  "story-lactation-05": "",
   "story-lactation-08": "assets/work/lactation-kit-slide.webp",
   "story-travel-03":    "",
   "story-travel-04":    "assets/work/travel-flow.png",
@@ -494,7 +491,7 @@ const PHOTOS_PORTRAIT = [
   ["p02","Portrait in pale pink beside a fountain"], ["p09","Veil held in both hands, dark background"],
   ["p06","Portrait under violet light"], ["p21","Seated portrait among white doves"],
   ["p08","Two portraits mirrored around candlelight"], ["p10","Soft portrait with rose and cherries"],
-  ["p22","Portrait with plush toys, warm light"], ["p23","Portrait at night under city lights"]
+  ["p22","Portrait with plush toys, warm light"]
 ];
 const PHOTOS_CAMPUS = [
   ["p12","Magician performing with fire at a campus show"], ["p14","Children seated on the floor during a performance"],
