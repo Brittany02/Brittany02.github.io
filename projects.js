@@ -320,8 +320,7 @@ const ORDER = ["lactation", "travel", "arboretum", "ideo", "solostove", "dart"];
 const CHAPTER_MEDIA = {
   lactation: {
     2: [{ slot: "story-lactation-03", hint: "Research artifacts — interview themes, affinity map" }],
-    4: [{ video: "assets/media/lactation-process.mp4" },
-        { slot: "story-lactation-05", hint: "Concept design" }],
+    4: [{ video: "assets/media/lactation-process.mp4" }],
     7: [{ slot: "story-lactation-08", hint: "The kit — bag, brochure, room map", ratio: "3292 / 1766" }]
   },
   travel: {
@@ -364,7 +363,7 @@ const COVERS = {
   dart:      "assets/work/dart-final.png"
 };
 const HEROES = {
-  lactation: "assets/work/lactation-kit.png",
+  lactation: "assets/work/lactation-title.webp",
   travel:    "assets/work/travel-poster.jpg",
   arboretum: "assets/work/arb-research.png",
   ideo:      "assets/work/ideo-strategy.png",
@@ -389,7 +388,6 @@ const SLOTS = {
   "poster-4":           "assets/posters/poster-flow-a.jpg",
   "poster-5":           "assets/posters/poster-flow-b.jpg",
   "story-lactation-03": "assets/work/lactation-facts.webp",
-  "story-lactation-05": "",
   "story-lactation-08": "assets/work/lactation-kit-slide.webp",
   "story-travel-03":    "",
   "story-travel-04":    "assets/work/travel-flow.png",
