@@ -359,7 +359,7 @@ const COVERS = {
   travel:    "assets/work/travel-title.jpg",
   arboretum: "assets/work/arb-route.jpg",
   ideo:      "assets/work/ideo-title.webp",
-  solostove: "assets/work/solo-final.png",
+  solostove: "assets/work/solo-title.webp",
   dart:      "assets/work/dart-final.png"
 };
 const HEROES = {
