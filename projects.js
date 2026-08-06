@@ -358,7 +358,7 @@ const COVERS = {
   lactation: "assets/work/lactation-sketches.jpg",
   travel:    "assets/work/travel-title.jpg",
   arboretum: "assets/work/arb-route.jpg",
-  ideo:      "assets/work/ideo-market.png",
+  ideo:      "assets/work/ideo-title.webp",
   solostove: "assets/work/solo-final.png",
   dart:      "assets/work/dart-final.png"
 };
@@ -366,7 +366,7 @@ const HEROES = {
   lactation: "assets/work/lactation-title.webp",
   travel:    "assets/work/travel-title.jpg",
   arboretum: "assets/work/arb-overview.jpg",
-  ideo:      "assets/work/ideo-strategy.png",
+  ideo:      "assets/work/ideo-title.webp",
   solostove: "assets/work/solo-hero.png",   // the HTML places this one explicitly
   dart:      "assets/work/dart-final.png"
 };
