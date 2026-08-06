@@ -381,8 +381,8 @@ const HEROES = {
    ------------------------------------------------------------------ */
 const SLOTS = {
   "home-portrait":      "assets/portraits/portrait-about.jpg",
-  "about-portrait":     "assets/portraits/portrait-home.jpg",
-  "about-sketch":       "assets/portraits/portrait-work.png",
+  "about-portrait":     "assets/portraits/portrait-night.jpg",
+  "about-sketch":       "assets/portraits/portrait-home.jpg",
   "poster-2":           "assets/posters/poster-nature.jpg",
   "poster-3":           "assets/posters/poster-blooming.jpg",
   "poster-4":           "assets/posters/poster-flow-a.jpg",
