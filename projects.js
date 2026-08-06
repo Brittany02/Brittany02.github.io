@@ -360,7 +360,7 @@ const COVERS = {
   arboretum: "assets/work/arb-route.jpg",
   ideo:      "assets/work/ideo-title.webp",
   solostove: "assets/work/solo-title.webp",
-  dart:      "assets/work/dart-final.png"
+  dart:      "assets/work/dart-map.webp"
 };
 const HEROES = {
   lactation: "assets/work/lactation-title.webp",
@@ -368,7 +368,7 @@ const HEROES = {
   arboretum: "assets/work/arb-overview.jpg",
   ideo:      "assets/work/ideo-title.webp",
   solostove: "assets/work/solo-hero.png",   // the HTML places this one explicitly
-  dart:      "assets/work/dart-final.png"
+  dart:      "assets/work/dart-map.webp"
 };
 
 /* ------------------------------------------------------------------
@@ -395,7 +395,7 @@ const SLOTS = {
   "story-ideo-08":      "assets/work/ideo-outcome.webp",
   "story-solostove-03": "assets/work/solo-research.webp",
   "story-solostove-05": "assets/work/solo-sketches.webp",
-  "story-dart-03":      "assets/work/dart-map.webp"
+  "story-dart-03":      "assets/work/dart-features.webp"
 };
 
 /* Resume rows. { when, color, en, zh, advisor?, descEn?, descZh? } */
