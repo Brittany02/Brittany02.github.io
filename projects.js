@@ -356,7 +356,7 @@ const CHAPTER_MEDIA = {
 /* Card covers in the Projects room, and the hero at the top of each story. */
 const COVERS = {
   lactation: "assets/work/lactation-sketches.jpg",
-  travel:    "assets/work/travel-poster.jpg",
+  travel:    "assets/work/travel-title.jpg",
   arboretum: "assets/work/arb-final.jpg",
   ideo:      "assets/work/ideo-market.png",
   solostove: "assets/work/solo-final.png",
@@ -364,7 +364,7 @@ const COVERS = {
 };
 const HEROES = {
   lactation: "assets/work/lactation-title.webp",
-  travel:    "assets/work/travel-poster.jpg",
+  travel:    "assets/work/travel-title.jpg",
   arboretum: "assets/work/arb-research.png",
   ideo:      "assets/work/ideo-strategy.png",
   solostove: "assets/work/solo-hero.png",   // the HTML places this one explicitly
@@ -389,8 +389,8 @@ const SLOTS = {
   "poster-5":           "assets/posters/poster-flow-b.jpg",
   "story-lactation-03": "assets/work/lactation-facts.webp",
   "story-lactation-08": "assets/work/lactation-kit-slide.webp",
-  "story-travel-03":    "",
-  "story-travel-04":    "assets/work/travel-flow.png",
+  "story-travel-03":    "assets/work/travel-research.jpg",
+  "story-travel-04":    "assets/work/travel-ia.jpg",
   "story-travel-06":    "assets/work/travel-iteration.jpg",
   "story-ideo-08":      "assets/work/ideo-outcome.webp",
   "story-solostove-03": "assets/work/solo-research.webp",
