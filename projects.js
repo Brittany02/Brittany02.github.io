@@ -357,7 +357,7 @@ const CHAPTER_MEDIA = {
 const COVERS = {
   lactation: "assets/work/lactation-sketches.jpg",
   travel:    "assets/work/travel-title.jpg",
-  arboretum: "assets/work/arb-final.jpg",
+  arboretum: "assets/work/arb-route.jpg",
   ideo:      "assets/work/ideo-market.png",
   solostove: "assets/work/solo-final.png",
   dart:      "assets/work/dart-final.png"
@@ -365,7 +365,7 @@ const COVERS = {
 const HEROES = {
   lactation: "assets/work/lactation-title.webp",
   travel:    "assets/work/travel-title.jpg",
-  arboretum: "assets/work/arb-research.png",
+  arboretum: "assets/work/arb-overview.jpg",
   ideo:      "assets/work/ideo-strategy.png",
   solostove: "assets/work/solo-hero.png",   // the HTML places this one explicitly
   dart:      "assets/work/dart-final.png"
