@@ -219,7 +219,7 @@
       b.type = 'button';
       b.dataset.proj = c.key;
       b.innerHTML =
-        '<div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '') + '</div>' +
+        '<div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : (c.coverEn ? '<div class="cover-label"><span class="en-d">' + esc(c.coverEn) + '</span><span class="cn-d">' + esc(c.coverZh) + '</span></div>' : '')) + '</div>' +
         '<div class="body">' +
           '<div class="en-d">' +
             '<span class="kicker" style="color:' + c.accent + '">' + esc(c.kickerEn) + '</span>' +
@@ -295,7 +295,7 @@
   function chaptersFor(key, lang) {
     const p = PROJECTS[key];
     const c = p[lang];
-    const meta = lang === 'zh' ? CHAPTERS_ZH : CHAPTERS_EN;
+    const meta = c.chapters || (lang === 'zh' ? CHAPTERS_ZH : CHAPTERS_EN);
     return meta.map((m, i) => ({
       num: m[0], title: m[1], sub: m[2], body: c.bodies[i],
       list: c.lists[i] || null,
@@ -331,9 +331,10 @@
       '<p class="kicker">' + esc(p.kicker) + '</p>' +
       '<h1>' + esc(p.title) + '</h1>' +
       '<p class="lede">' + esc(p.lede) + '</p>' +
+      (p.role ? '<p class="project-role"><strong>' + (lang === 'zh' ? '我的角色' : 'My role') + '</strong> ' + esc(p.role) + '</p>' : '') +
       '<div class="metarow">' + p.meta.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>' +
       '<div class="hero-frame">' +
-        (hero ? '<img src="' + esc(hero) + '" alt="">' : '<div data-slot="' + key + '-hero" data-hint="Project hero image"></div>') +
+        (hero ? '<img src="' + esc(hero) + '" alt="">' : (p.summary ? '<div class="hero-summary"><h2>' + esc(p.title) + '</h2><ul>' + p.summary.map((item) => '<li>' + esc(item) + '</li>').join('') + '</ul></div>' : '<div data-slot="' + key + '-hero" data-hint="Project hero image"></div>')) +
       '</div>' +
       '<div class="chapters">' + chaptersFor(key, lang).map((ch) =>
         '<div class="chapter">' +
