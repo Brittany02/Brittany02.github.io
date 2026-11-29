@@ -229,7 +229,7 @@ Object.assign(PROJECTS, {
   "capstone": {
     "en": {
       "kicker": "CAPSTONE · DESIGN RESEARCH · IN PROGRESS",
-      "title": "Bridging the First Step",
+      "title": "Capstone Project",
       "lede": "Exploring how emerging technologies might help international students feel more confident initiating face-to-face conversations across language, cultural, and situational barriers.",
       "meta": [
         "Independent project",
@@ -281,7 +281,7 @@ Object.assign(PROJECTS, {
     },
     "zh": {
       "kicker": "CAPSTONE · 设计研究 · 进行中",
-      "title": "帮助迈出社交第一步",
+      "title": "Capstone 项目",
       "lede": "探索新兴技术如何帮助国际学生跨越语言、文化与情境障碍，更自信地开启面对面交流。",
       "meta": [
         "独立项目",
@@ -359,12 +359,12 @@ PROJECT_CARDS.push(...[
     "accent": "#7B8FD6",
     "kickerEn": "Capstone · Research in progress",
     "kickerZh": "Capstone · 研究进行中",
-    "titleEn": "Bridging the First Step",
-    "titleZh": "帮助迈出社交第一步",
+    "titleEn": "Capstone Project",
+    "titleZh": "Capstone 项目",
     "blurbEn": "Independent research on helping international students initiate face-to-face conversations.",
     "blurbZh": "独立研究如何帮助国际学生更自信地开启面对面交流。",
-    "coverEn": "Bridging the First Step",
-    "coverZh": "帮助迈出社交第一步"
+    "coverEn": "Capstone Project",
+    "coverZh": "Capstone 项目"
   }
 ]);
 ORDER.push("cafemomentum", "xianxia", "capstone");
